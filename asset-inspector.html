@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BHARAT: OPEN WORLD — PBR Asset Quality Inspector</title>
+  <link rel="stylesheet" href="./web/inspector.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./web/vendor/three/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>BHARAT: OPEN WORLD — PBR ASSET INSPECTOR</h1>
+      <span>Offline 3D GLB &amp; PBR Texture Quality Checker (Android Mobile Budget)</span>
+    </div>
+    <div class="tabs">
+      <button id="tab-models" class="tab-btn active">3D GLB Models (6)</button>
+      <button id="tab-textures" class="tab-btn">PBR Texture Sets (4)</button>
+      <label class="upload-label">
+        Test Custom .GLB
+        <input id="glb-upload" type="file" accept=".glb,.gltf" />
+      </label>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="viewport-wrap">
+      <canvas id="gl-canvas"></canvas>
+      <div class="viewport-hud">
+        <div>
+          <div id="model-pills" class="asset-pills"></div>
+          <div id="texture-pills" class="asset-pills hidden"></div>
+        </div>
+        <div id="status-chip" class="status-chip">Initializing WebGL...</div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="card">
+        <h2>Lighting &amp; View</h2>
+        <div class="ctrl-row">
+          <label for="sun-azimuth">Sun Azimuth (Jaipur Daylight)</label>
+          <input id="sun-azimuth" type="range" min="0" max="360" value="40" />
+        </div>
+        <div class="ctrl-row">
+          <label for="exposure">ACES Exposure</label>
+          <input id="exposure" type="range" min="0.5" max="2.2" step="0.05" value="1.15" />
+        </div>
+        <div id="tex-controls" class="hidden">
+          <div class="ctrl-row">
+            <label for="tex-repeat">UV Tiling</label>
+            <input id="tex-repeat" type="range" min="1" max="6" step="1" value="2" />
+          </div>
+          <div class="ctrl-row">
+            <label for="tex-normal-scale">Normal Map Strength</label>
+            <input id="tex-normal-scale" type="range" min="0" max="2.5" step="0.1" value="1.2" />
+          </div>
+        </div>
+        <div class="toggle-grid">
+          <label><input id="toggle-rotate" type="checkbox" checked /> Auto-Rotate</label>
+          <label><input id="toggle-wire" type="checkbox" /> Wireframe</label>
+          <label><input id="toggle-bbox" type="checkbox" /> Bounding Box</label>
+          <label><input id="toggle-grid" type="checkbox" checked /> Floor Grid</label>
+        </div>
+        <button id="btn-reset-cam" class="ctrl-btn" style="width:100%;margin-top:10px;">Reset Camera</button>
+      </div>
+
+      <div id="model-audit-card" class="card">
+        <h2>Quality &amp; Android Audit</h2>
+        <div style="margin-bottom:8px;">
+          <span id="stat-budget" class="badge ok">ANDROID PASS</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">Triangles</div><div id="stat-tris" class="v">-</div></div>
+          <div class="stat"><div class="k">Vertices</div><div id="stat-verts" class="v">-</div></div>
+          <div class="stat"><div class="k">Meshes / Mats</div><div id="stat-meshes" class="v">-</div></div>
+          <div class="stat"><div class="k">File Size</div><div id="stat-size" class="v">-</div></div>
+        </div>
+        <div class="stat" style="margin-top:8px;">
+          <div class="k">Dimensions (W × H × D)</div>
+          <div id="stat-dims" class="v">-</div>
+        </div>
+        <h2 style="margin-top:14px;">PBR Materials</h2>
+        <div id="material-list"></div>
+      </div>
+
+      <div id="texture-audit-card" class="card hidden">
+        <h2>PBR Channel Maps (512×512)</h2>
+        <div id="texture-grid" class="tex-grid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script type="module" src="./web/inspector.js"></script>
+</body>
+</html>
