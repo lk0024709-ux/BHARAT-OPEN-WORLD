@@ -36,8 +36,8 @@ An original, India-inspired, offline-first 3D open-world action game built with 
 ## PBR Assets & Blender Pipeline
 - **512×512 PBR Textures** (`assets/textures/`): Seamless Albedo, Tangent-Space Normal, Roughness, AO, and ORM maps for Jaipur Pink Sandstone, Asphalt Roads, Aravalli Earth, and Metallic Vehicle Paint.
 - **PBR `.glb` 3D Assets** (`assets/buildings/`, `assets/vehicles/`, `assets/characters/`): `jaipur_haveli.glb`, `surya_pol_gate.glb`, `sedan_amber.glb`, `bike_alpha.glb`, `auto_rickshaw.glb`, `ragav_alpha.glb`.
-- **Blender Script (`blender/generate_bharat_pbr_assets.py`)**: Run inside Blender APK / Desktop Scripting (`blender --background --python blender/generate_bharat_pbr_assets.py`) or automatically via `.github/workflows/blender-pbr-assets.yml` to regenerate & commit beveled Principled BSDF PBR `.glb` models straight to GitHub.
-- **Local Generator (`tools/generate_local_pbr_assets.py`)**: Rebuilds the 512×512 PBR textures and `.glb` models offline with Python (`numpy` + `Pillow`).
+- **Blender Script (`blender/generate_bharat_pbr_assets.py`)**: Run inside Blender APK / Desktop Scripting (`blender --background --python blender/generate_bharat_pbr_assets.py`) or via `.github/workflows/blender-pbr-assets.yml` (`blender` or `cpp` backend) to regenerate curved, lathed, arched Principled BSDF PBR `.glb` models straight to GitHub.
+- **C++20 Native Mesh Generator (`cpp/bharat_mesh_gen.cpp`)**: Build and run natively on Android/Termux or Linux (`make -C cpp run`) to generate all 6 lathed, lofted, arched PBR `.glb` models with embedded textures in milliseconds.
 
 ## Opening & Exporting
 1. Open `BHARAT_OPEN_WORLD/project.godot` in **Godot 4.3+**.

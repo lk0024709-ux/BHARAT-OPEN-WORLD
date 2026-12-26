@@ -12,3 +12,4 @@ build/
 .DS_Store
 __pycache__/
 *.pyc
+cpp/bharat_mesh_gen
