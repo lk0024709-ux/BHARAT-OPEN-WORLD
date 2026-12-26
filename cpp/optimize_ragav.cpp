@@ -170,11 +170,20 @@ struct CellHash {
     }
 };
 
+static std::vector<uint8_t> readFileBytes(const fs::path& p) {
+    std::ifstream f(p, std::ios::binary);
+    if (!f) return {};
+    return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+}
+
 struct MaterialDef {
     std::string name;
     std::array<float, 4> baseColor;
     float metallic;
     float roughness;
+    int baseColorTex = -1;
+    int normalTex = -1;
+    int ormTex = -1;
 };
 
 struct PartOut {
@@ -187,14 +196,16 @@ struct PartOut {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::cerr << "Usage: optimize_ragav <input.glb> <output.glb> [cell_size_m=0.0175] [preset=ragav|female]\n";
+        std::cerr << "Usage: optimize_ragav <input.glb> <output.glb> [cell_size_m=0.0175] [preset=ragav|female|ragav-tex] [tex_dir]\n";
         return 1;
     }
     fs::path inPath = argv[1];
     fs::path outPath = argv[2];
     float cellSize = (argc >= 4) ? std::stof(argv[3]) : 0.0175f;
     std::string preset = (argc >= 5) ? argv[4] : "ragav";
+    fs::path texDir = (argc >= 6) ? fs::path(argv[5]) : (outPath.parent_path().parent_path() / "textures");
     bool isFemale = (preset == "female");
+    bool isRagavTex = (preset == "ragav-tex");
     float targetHeight = isFemale ? 1.68f : 1.78f;
 
     RawMesh raw;
@@ -279,13 +290,27 @@ int main(int argc, char** argv) {
     }
     for (auto& n : decNormals) n = normalize(n);
 
-    // 4. Partition triangles into realistic PBR material zones for Ragav (THE ALPHA)
-    // Zones: 0=Jacket, 1=Denim, 2=Skin(Head/Hands), 3=Boots/Hair, 4=AlphaSaffronCollar
-    std::vector<PartOut> parts(5);
-    for (int m = 0; m < 5; ++m) parts[m].matIdx = m;
+    // Compute post-normalization X bounds for exact planar orthographic UV mapping
+    float normMinX = decPos[0].x, normMaxX = decPos[0].x;
+    float normMinY = decPos[0].y, normMaxY = decPos[0].y;
+    for (const auto& v : decPos) {
+        normMinX = std::min(normMinX, v.x); normMaxX = std::max(normMaxX, v.x);
+        normMinY = std::min(normMinY, v.y); normMaxY = std::max(normMaxY, v.y);
+    }
+    float spanX = std::max(0.01f, normMaxX - normMinX);
+    float spanY = std::max(0.01f, normMaxY - normMinY);
 
-    auto classifyTri = [&](Vec3 centroid) -> int {
+    // 4. Partition triangles into PBR material zones
+    int numMats = isRagavTex ? 2 : 5;
+    std::vector<PartOut> parts(numMats);
+    for (int m = 0; m < numMats; ++m) parts[m].matIdx = m;
+
+    auto classifyTri = [&](Vec3 centroid, Vec3 triNormal) -> int {
         float h = centroid.y / targetHeight;
+        if (isRagavTex) {
+            if (h > 0.855f && triNormal.z < -0.15f) return 1; // Back of head -> dark hair
+            return 0;                                          // Textured PBR body & face
+        }
         float ax = std::abs(centroid.x);
         float armThresh = isFemale ? 0.45f : 0.56f;
         if (h < 0.08f) return 3;                                // Footwear
@@ -297,11 +322,12 @@ int main(int argc, char** argv) {
         return 0;                                               // Top / Kurti / Jacket
     };
 
-    std::vector<std::unordered_map<uint32_t, uint32_t>> partVertRemap(5);
+    std::vector<std::unordered_map<uint32_t, uint32_t>> partVertRemap(numMats);
     for (size_t i = 0; i + 2 < decIndices.size(); i += 3) {
         uint32_t ia = decIndices[i], ib = decIndices[i + 1], ic = decIndices[i + 2];
         Vec3 c = (decPos[ia] + decPos[ib] + decPos[ic]) * (1.0f / 3.0f);
-        int m = classifyTri(c);
+        Vec3 fn = normalize(cross(decPos[ib] - decPos[ia], decPos[ic] - decPos[ia]));
+        int m = classifyTri(c, fn);
         auto& p = parts[m];
         auto& vmap = partVertRemap[m];
         for (uint32_t idx : {ia, ib, ic}) {
@@ -312,8 +338,12 @@ int main(int argc, char** argv) {
                 const Vec3& vp = decPos[idx];
                 p.positions.push_back(vp);
                 p.normals.push_back(decNormals[idx]);
-                float u = std::atan2(vp.x, vp.z) / (2.0f * kPi) + 0.5f;
-                float v = vp.y / targetHeight;
+                float u = isRagavTex
+                    ? std::clamp((vp.x - normMinX) / spanX, 0.002f, 0.998f)
+                    : (std::atan2(vp.x, vp.z) / (2.0f * kPi) + 0.5f);
+                float v = isRagavTex
+                    ? std::clamp(1.0f - (vp.y - normMinY) / spanY, 0.002f, 0.998f)
+                    : (vp.y / targetHeight);
                 p.uvs.push_back({u, v});
                 p.indices.push_back(newId);
             } else {
@@ -323,19 +353,38 @@ int main(int argc, char** argv) {
     }
 
     // 5. Write optimized multi-material PBR glTF 2.0 .glb
-    std::vector<MaterialDef> mats = isFemale ? std::vector<MaterialDef>{
-        {"JaipurKurtiPBR",         {0.78f, 0.24f, 0.30f, 1.0f}, 0.04f, 0.72f},
-        {"IndigoTrousersPBR",      {0.11f, 0.14f, 0.24f, 1.0f}, 0.00f, 0.80f},
-        {"SkinTonePBR",            {0.74f, 0.52f, 0.39f, 1.0f}, 0.00f, 0.56f},
-        {"HairFootwearPBR",        {0.07f, 0.06f, 0.07f, 1.0f}, 0.06f, 0.42f},
-        {"SaffronDupattaTrimPBR",  {0.94f, 0.62f, 0.16f, 1.0f}, 0.10f, 0.58f},
-    } : std::vector<MaterialDef>{
-        {"AlphaLeatherJacketPBR", {0.10f, 0.11f, 0.15f, 1.0f}, 0.14f, 0.42f},
-        {"DarkDenimPBR",          {0.12f, 0.15f, 0.22f, 1.0f}, 0.00f, 0.82f},
-        {"SkinTonePBR",           {0.72f, 0.50f, 0.37f, 1.0f}, 0.00f, 0.56f},
-        {"AlphaBootsHairPBR",     {0.06f, 0.06f, 0.07f, 1.0f}, 0.10f, 0.38f},
-        {"AlphaSaffronTrimPBR",   {0.92f, 0.45f, 0.12f, 1.0f}, 0.35f, 0.34f},
-    };
+    std::vector<std::vector<uint8_t>> imagesPng;
+    std::vector<MaterialDef> mats;
+    if (isRagavTex) {
+        auto alb = readFileBytes(texDir / "ragav_albedo.png");
+        auto nrm = readFileBytes(texDir / "ragav_normal.png");
+        auto orm = readFileBytes(texDir / "ragav_orm.png");
+        if (alb.empty() || nrm.empty() || orm.empty()) {
+            std::cerr << "Missing ragav_*.png textures in " << texDir << "\n";
+            return 1;
+        }
+        imagesPng = {alb, nrm, orm};
+        mats = {
+            {"RagavTexturedPBR", {1.0f, 1.0f, 1.0f, 1.0f}, 1.0f, 1.0f, 0, 1, 2},
+            {"RagavBackHairPBR", {0.09f, 0.08f, 0.09f, 1.0f}, 0.05f, 0.45f, -1, -1, -1},
+        };
+    } else if (isFemale) {
+        mats = {
+            {"JaipurKurtiPBR",         {0.78f, 0.24f, 0.30f, 1.0f}, 0.04f, 0.72f},
+            {"IndigoTrousersPBR",      {0.11f, 0.14f, 0.24f, 1.0f}, 0.00f, 0.80f},
+            {"SkinTonePBR",            {0.74f, 0.52f, 0.39f, 1.0f}, 0.00f, 0.56f},
+            {"HairFootwearPBR",        {0.07f, 0.06f, 0.07f, 1.0f}, 0.06f, 0.42f},
+            {"SaffronDupattaTrimPBR",  {0.94f, 0.62f, 0.16f, 1.0f}, 0.10f, 0.58f},
+        };
+    } else {
+        mats = {
+            {"AlphaLeatherJacketPBR", {0.10f, 0.11f, 0.15f, 1.0f}, 0.14f, 0.42f},
+            {"DarkDenimPBR",          {0.12f, 0.15f, 0.22f, 1.0f}, 0.00f, 0.82f},
+            {"SkinTonePBR",           {0.72f, 0.50f, 0.37f, 1.0f}, 0.00f, 0.56f},
+            {"AlphaBootsHairPBR",     {0.06f, 0.06f, 0.07f, 1.0f}, 0.10f, 0.38f},
+            {"AlphaSaffronTrimPBR",   {0.92f, 0.45f, 0.12f, 1.0f}, 0.35f, 0.34f},
+        };
+    }
     std::string nodeName = outPath.stem().string();
 
     std::vector<uint8_t> bin;
@@ -355,6 +404,11 @@ int main(int argc, char** argv) {
         bvs.push_back({off, bytes, target});
         return static_cast<int>(bvs.size()) - 1;
     };
+
+    std::vector<int> imgViewIndices;
+    for (const auto& img : imagesPng) {
+        imgViewIndices.push_back(addView(img.data(), img.size(), 0));
+    }
 
     size_t finalTris = 0, finalVerts = 0;
     for (const auto& p : parts) {
@@ -398,15 +452,44 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < mats.size(); ++i) {
         if (i) js << ",";
         const auto& m = mats[i];
-        js << "{\"name\":\"" << m.name << "\",\"pbrMetallicRoughness\":{\"baseColorFactor\":["
-           << m.baseColor[0] << "," << m.baseColor[1] << "," << m.baseColor[2] << "," << m.baseColor[3]
-           << "],\"metallicFactor\":" << m.metallic << ",\"roughnessFactor\":" << m.roughness << "}}";
+        js << "{\"name\":\"" << m.name << "\",\"pbrMetallicRoughness\":{";
+        if (m.baseColorTex >= 0) {
+            js << "\"baseColorTexture\":{\"index\":" << m.baseColorTex << "},";
+        } else {
+            js << "\"baseColorFactor\":[" << m.baseColor[0] << "," << m.baseColor[1] << "," << m.baseColor[2] << "," << m.baseColor[3] << "],";
+        }
+        if (m.ormTex >= 0) {
+            js << "\"metallicRoughnessTexture\":{\"index\":" << m.ormTex << "},";
+        }
+        js << "\"metallicFactor\":" << m.metallic << ",\"roughnessFactor\":" << m.roughness << "}";
+        if (m.normalTex >= 0) {
+            js << ",\"normalTexture\":{\"index\":" << m.normalTex << ",\"scale\":1.0}";
+        }
+        if (m.ormTex >= 0) {
+            js << ",\"occlusionTexture\":{\"index\":" << m.ormTex << ",\"strength\":0.85}";
+        }
+        js << "}";
     }
-    js << "],\"buffers\":[{\"byteLength\":" << bin.size() << "}],\"bufferViews\":[";
+    js << "]";
+    if (!imgViewIndices.empty()) {
+        js << ",\"textures\":[";
+        for (size_t i = 0; i < imgViewIndices.size(); ++i) {
+            if (i) js << ",";
+            js << "{\"source\":" << i << "}";
+        }
+        js << "],\"images\":[";
+        for (size_t i = 0; i < imgViewIndices.size(); ++i) {
+            if (i) js << ",";
+            js << "{\"bufferView\":" << imgViewIndices[i] << ",\"mimeType\":\"image/png\"}";
+        }
+        js << "]";
+    }
+    js << ",\"buffers\":[{\"byteLength\":" << bin.size() << "}],\"bufferViews\":[";
     for (size_t i = 0; i < bvs.size(); ++i) {
         if (i) js << ",";
-        js << "{\"buffer\":0,\"byteOffset\":" << bvs[i].offset << ",\"byteLength\":" << bvs[i].length
-           << ",\"target\":" << bvs[i].target << "}";
+        js << "{\"buffer\":0,\"byteOffset\":" << bvs[i].offset << ",\"byteLength\":" << bvs[i].length;
+        if (bvs[i].target) js << ",\"target\":" << bvs[i].target;
+        js << "}";
     }
     js << "],\"accessors\":[";
     for (size_t i = 0; i < accs.size(); ++i) {

@@ -50,6 +50,16 @@ const TEXTURE_SETS = [
     ao: './assets/textures/vehicle_paint_orm.png',
     metalness: 0.85,
     isOrm: true
+  },
+  {
+    id: 'ragav_character',
+    label: 'Ragav Character PBR',
+    albedo: './assets/textures/ragav_albedo.png',
+    normal: './assets/textures/ragav_normal.png',
+    roughness: './assets/textures/ragav_orm.png',
+    ao: './assets/textures/ragav_orm.png',
+    metalness: 0.25,
+    isOrm: true
   }
 ];
 
