@@ -1,0 +1,33 @@
+{
+  "act": "Act I - Ashes of the Pink City",
+  "missions": [
+    {
+      "id": "m01_buried_file",
+      "title": "Buried Case File",
+      "giver": "Karan",
+      "district": "old_city",
+      "summary": "Meet Karan at his Johari garage. Arvind Rathore's old Anti-Crime Branch informant left a ledger pointing to KALI's Jaipur logistics.",
+      "objectives": [
+        {"id": "talk_karan", "text": "Reach Karan's Custom Garage in Old City", "target_pos": [44.0, 0.0, 26.0], "radius": 5.0},
+        {"id": "drive_nh48", "text": "Drive north past Surya Pol onto NH-48 Highway Junction", "target_pos": [0.0, 0.0, -576.0], "radius": 28.0}
+      ],
+      "reward_inr": 2500,
+      "reward_rep": 15,
+      "next_mission": "m02_shadow_signal"
+    },
+    {
+      "id": "m02_shadow_signal",
+      "title": "The Alpha Protocol",
+      "giver": "Garv",
+      "district": "highway_junction",
+      "summary": "Garv spotted a KALI courier convoy near the NH-48 Rest Stop. Keep Ragav's identity hidden while intercepting the route intel.",
+      "objectives": [
+        {"id": "reach_rest_stop", "text": "Inspect Bharat Petroleum Rest Stop on NH-48", "target_pos": [24.0, 0.0, -680.0], "radius": 18.0},
+        {"id": "return_safehouse", "text": "Return to RAGA Safehouse in Old City", "target_pos": [-22.0, 0.0, 14.0], "radius": 8.0}
+      ],
+      "reward_inr": 5000,
+      "reward_rep": 30,
+      "next_mission": ""
+    }
+  ]
+}

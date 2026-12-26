@@ -1,0 +1,29 @@
+{
+  "region_id": "jaipur",
+  "display_name": "Jaipur - Pink City",
+  "ambient_profile": "jaipur_city",
+  "default_spawn": {
+    "district": "old_city",
+    "world_pos": [0.0, 1.2, 18.0],
+    "facing_deg": 0.0
+  },
+  "districts": [
+    {"id": "old_city", "name": "Old City (Walled Pink City)", "density": "dense_city", "chunk_size": 128, "center": [0.0, 0.0]},
+    {"id": "palace_district", "name": "Palace District", "density": "dense_city", "chunk_size": 128, "center": [0.0, -128.0]},
+    {"id": "business_district", "name": "MI Road Business District", "density": "normal_city", "chunk_size": 256, "center": [-256.0, 0.0]},
+    {"id": "residential_area", "name": "Malviya Nagar Residential", "density": "normal_city", "chunk_size": 256, "center": [256.0, 128.0]},
+    {"id": "industrial_area", "name": "Sitapura Industrial Area", "density": "normal_city", "chunk_size": 256, "center": [256.0, 384.0]},
+    {"id": "outer_city", "name": "Jaipur Outer Ring", "density": "normal_city", "chunk_size": 256, "center": [0.0, -384.0]},
+    {"id": "highway_junction", "name": "NH-48 Delhi Highway Junction", "density": "highway", "chunk_size": 256, "center": [0.0, -640.0]},
+    {"id": "rural_edge", "name": "Aravalli Rural Edge", "density": "rural", "chunk_size": 512, "center": [0.0, -1408.0]}
+  ],
+  "locations": [
+    {"id": "safehouse_johari", "name": "RAGA Safehouse (Johari Attic)", "type": "safehouse", "pos": [-22.0, 0.0, 14.0], "discovered": true},
+    {"id": "tripolia_gate", "name": "Surya Pol (Old City Gate)", "type": "landmark", "pos": [0.0, 0.0, -56.0], "discovered": true},
+    {"id": "karan_garage", "name": "Karan's Custom Garage", "type": "mission_hub", "pos": [44.0, 0.0, 26.0], "discovered": true},
+    {"id": "fuel_nh48", "name": "Bharat Petroleum Rest Stop (NH-48)", "type": "fuel", "pos": [24.0, 0.0, -680.0], "discovered": false},
+    {"id": "metro_badi_chaupar", "name": "Badi Chaupar Metro Station", "type": "metro_station", "pos": [38.0, 0.0, -28.0], "discovered": true},
+    {"id": "jaipur_junction", "name": "Jaipur Express Rail Terminal", "type": "rail_station", "pos": [-210.0, 0.0, 40.0], "discovered": false},
+    {"id": "jaipur_airport", "name": "Jaipur International Airport (JAI)", "type": "airport", "pos": [220.0, 0.0, 420.0], "discovered": false}
+  ]
+}

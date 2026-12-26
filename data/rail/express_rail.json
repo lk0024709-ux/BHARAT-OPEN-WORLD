@@ -1,0 +1,10 @@
+{
+  "system_name": "Bharat Express Rail",
+  "routes": [
+    {"id": "jpr_del", "from": "jaipur", "to": "delhi_ncr", "train_name": "Pink City Shatabdi", "fare_inr": 850, "duration_min": 260},
+    {"id": "del_agr", "from": "delhi_ncr", "to": "agra", "train_name": "Yamuna Gatimaan", "fare_inr": 650, "duration_min": 110},
+    {"id": "bom_pnq", "from": "mumbai", "to": "pune", "train_name": "Deccan Queen Express", "fare_inr": 450, "duration_min": 195},
+    {"id": "blr_maa", "from": "bengaluru", "to": "chennai", "train_name": "Shatabdi Southern", "fare_inr": 900, "duration_min": 300},
+    {"id": "ccu_bbi", "from": "kolkata", "to": "bhubaneswar", "train_name": "Kalinga Express", "fare_inr": 780, "duration_min": 360}
+  ]
+}

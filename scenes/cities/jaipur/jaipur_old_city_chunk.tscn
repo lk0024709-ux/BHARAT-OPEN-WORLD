@@ -1,0 +1,136 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/vehicles/car_sedan.tscn" id="1_sedan"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/motorcycle.tscn" id="2_bike"]
+[ext_resource type="PackedScene" path="res://assets/buildings/surya_pol_gate.glb" id="3_gate_glb"]
+[ext_resource type="PackedScene" path="res://assets/buildings/jaipur_haveli.glb" id="4_haveli_glb"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road_albedo.png" id="5_asph_alb"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road_normal.png" id="6_asph_nrm"]
+[ext_resource type="Texture2D" path="res://assets/textures/asphalt_road_roughness.png" id="7_asph_rgh"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
+size = Vector3(128, 1, 128)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ground"]
+size = Vector3(128, 1, 128)
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.56, 0.50, 0.45, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_ns_road"]
+size = Vector3(18, 0.08, 128)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ew_road"]
+size = Vector3(128, 0.075, 16)
+
+[sub_resource type="StandardMaterial3D" id="Mat_asphalt"]
+albedo_texture = ExtResource("5_asph_alb")
+roughness_texture = ExtResource("7_asph_rgh")
+normal_enabled = true
+normal_texture = ExtResource("6_asph_nrm")
+uv1_scale = Vector3(0.2, 0.2, 0.2)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(6, 12, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_haveli"]
+size = Vector3(18, 11, 15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kiosk"]
+size = Vector3(5, 4.4, 5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_metro_kiosk"]
+albedo_color = Color(0.91, 0.36, 0.44, 1)
+roughness = 0.55
+
+[node name="JaipurOldCityCenter" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_ground")
+surface_material_override/0 = SubResource("Mat_stone")
+
+[node name="NorthSouthRoad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_ns_road")
+surface_material_override/0 = SubResource("Mat_asphalt")
+
+[node name="EastWestRoad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.038, 0)
+mesh = SubResource("BoxMesh_ew_road")
+surface_material_override/0 = SubResource("Mat_asphalt")
+
+[node name="SuryaPolGate" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -56)
+
+[node name="SuryaPolGLB" parent="SuryaPolGate" instance=ExtResource("3_gate_glb")]
+
+[node name="LeftPillarCol" type="StaticBody3D" parent="SuryaPolGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SuryaPolGate/LeftPillarCol"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="RightPillarCol" type="StaticBody3D" parent="SuryaPolGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SuryaPolGate/RightPillarCol"]
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="GateSign" type="Label3D" parent="SuryaPolGate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.4, 3.2)
+text = "SURYA POL  |  JAIPUR OLD CITY"
+font_size = 56
+
+[node name="SafehouseBlock" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 22)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SafehouseBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+shape = SubResource("BoxShape3D_haveli")
+
+[node name="HaveliGLB" parent="SafehouseBlock" instance=ExtResource("4_haveli_glb")]
+
+[node name="SafehouseSign" type="Label3D" parent="SafehouseBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 8.2)
+text = "RAGA SAFEHOUSE"
+font_size = 48
+
+[node name="KaransGarageBlock" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 0, 32)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="KaransGarageBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 0)
+shape = SubResource("BoxShape3D_haveli")
+
+[node name="GarageHaveliGLB" parent="KaransGarageBlock" instance=ExtResource("4_haveli_glb")]
+
+[node name="GarageSign" type="Label3D" parent="KaransGarageBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -8.2)
+text = "KARAN'S CUSTOM GARAGE"
+font_size = 46
+
+[node name="BadiChauparMetro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, 2.2, -28)
+mesh = SubResource("BoxMesh_kiosk")
+surface_material_override/0 = SubResource("Mat_metro_kiosk")
+
+[node name="MetroLabel" type="Label3D" parent="BadiChauparMetro"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+text = "JAIPUR METRO - BADI CHAUPAR"
+font_size = 42
+
+[node name="StarterSedan" parent="." instance=ExtResource("1_sedan")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 0.2, 24)
+
+[node name="StarterBike" parent="." instance=ExtResource("2_bike")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.2, 16)

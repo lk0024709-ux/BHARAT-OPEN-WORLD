@@ -1,0 +1,87 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/world_map_ui.gd" id="1_map"]
+
+[node name="WorldMapUI" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_map")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = 32.0
+offset_right = -32.0
+offset_bottom = -32.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBox" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+
+[node name="MapCanvas" type="Control" parent="Panel/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.5
+
+[node name="SidePanel" type="VBoxContainer" parent="Panel/HBox"]
+custom_minimum_size = Vector2(280, 0)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+text = "BHARAT WORLD MAP"
+
+[node name="ModeToggleButton" type="Button" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+text = "Switch to All-Bharat Map"
+
+[node name="Layers" type="VBoxContainer" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+
+[node name="HighwaysCheck" type="CheckBox" parent="Panel/HBox/SidePanel/Layers"]
+layout_mode = 2
+button_pressed = true
+text = "Roads & Highways"
+
+[node name="MetroCheck" type="CheckBox" parent="Panel/HBox/SidePanel/Layers"]
+layout_mode = 2
+button_pressed = true
+text = "Metro Lines & Stations"
+
+[node name="RailCheck" type="CheckBox" parent="Panel/HBox/SidePanel/Layers"]
+layout_mode = 2
+button_pressed = true
+text = "Express Rail Routes"
+
+[node name="FlightCheck" type="CheckBox" parent="Panel/HBox/SidePanel/Layers"]
+layout_mode = 2
+button_pressed = true
+text = "Airports & Flight Routes"
+
+[node name="MissionsCheck" type="CheckBox" parent="Panel/HBox/SidePanel/Layers"]
+layout_mode = 2
+button_pressed = true
+text = "Missions & Safehouses"
+
+[node name="DetailsLabel" type="RichTextLabel" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "Tap any Jaipur Metro station or Bharat city to inspect transport & routes."
+
+[node name="TravelButton" type="Button" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+disabled = true
+text = "Select Destination"
+
+[node name="CloseButton" type="Button" parent="Panel/HBox/SidePanel"]
+layout_mode = 2
+text = "Close Map"

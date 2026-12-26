@@ -1,0 +1,38 @@
+name: Blender PBR Asset Pipeline
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'blender/**'
+
+permissions:
+  contents: write
+
+jobs:
+  export-blender-pbr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender (headless Linux)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Run Blender PBR Asset Generator
+        run: |
+          blender --background --python blender/generate_bharat_pbr_assets.py
+
+      - name: Commit & Push Exported PBR .glb Assets to GitHub
+        run: |
+          git config user.name "bharat-asset-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(assets): export Blender PBR .glb assets"
+            git push
+          else
+            echo "No asset changes to commit."
+          fi

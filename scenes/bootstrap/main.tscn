@@ -1,0 +1,81 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/main_bootstrap.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/world/world_root.tscn" id="2_world"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/world_map_ui.tscn" id="4_map"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="WorldRoot" parent="." instance=ExtResource("2_world")]
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="HUD" parent="UILayer" instance=ExtResource("3_hud")]
+visible = false
+
+[node name="WorldMapUI" parent="UILayer" instance=ExtResource("4_map")]
+visible = false
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="TitleOverlay" type="Control" parent="MenuLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="MenuLayer/TitleOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.08, 0.12, 0.92)
+
+[node name="Panel" type="PanelContainer" parent="MenuLayer/TitleOverlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -170.0
+offset_right = 260.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MenuLayer/TitleOverlay/Panel"]
+layout_mode = 2
+alignment = 1
+
+[node name="GameTitle" type="Label" parent="MenuLayer/TitleOverlay/Panel/VBox"]
+layout_mode = 2
+text = "BHARAT: OPEN WORLD"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="MenuLayer/TitleOverlay/Panel/VBox"]
+layout_mode = 2
+text = "Story: THE ALPHA  |  RAGA FOR REVENGE"
+horizontal_alignment = 1
+
+[node name="Tagline" type="Label" parent="MenuLayer/TitleOverlay/Panel/VBox"]
+layout_mode = 2
+text = "\"They took his father. He built an empire for revenge.\""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ContinueButton" type="Button" parent="MenuLayer/TitleOverlay/Panel/VBox"]
+layout_mode = 2
+text = "Continue (Jaipur - Old City)"
+
+[node name="NewGameButton" type="Button" parent="MenuLayer/TitleOverlay/Panel/VBox"]
+layout_mode = 2
+text = "New Game (Start as Ragav)"

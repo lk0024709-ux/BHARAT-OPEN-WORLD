@@ -1,0 +1,79 @@
+[gd_scene load_steps=11 format=3]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hw_ground"]
+size = Vector3(256, 1, 256)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hw_ground"]
+size = Vector3(256, 1, 256)
+
+[sub_resource type="StandardMaterial3D" id="Mat_arid"]
+albedo_color = Color(0.66, 0.57, 0.44, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_hw_road"]
+size = Vector3(22, 0.08, 256)
+
+[sub_resource type="StandardMaterial3D" id="Mat_asphalt"]
+albedo_color = Color(0.14, 0.15, 0.17, 1)
+roughness = 0.88
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_median"]
+size = Vector3(1.2, 0.75, 256)
+
+[sub_resource type="BoxMesh" id="BoxMesh_median"]
+size = Vector3(1.2, 0.75, 256)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gantry"]
+size = Vector3(18, 2.2, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="Mat_gantry"]
+albedo_color = Color(0.05, 0.36, 0.17, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pump"]
+size = Vector3(12, 4.5, 16)
+
+[node name="HighwaySegmentNH48" type="Node3D"]
+
+[node name="Ground" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_hw_ground")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_hw_ground")
+surface_material_override/0 = SubResource("Mat_arid")
+
+[node name="HighwayAsphalt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("BoxMesh_hw_road")
+surface_material_override/0 = SubResource("Mat_asphalt")
+
+[node name="Median" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Median"]
+shape = SubResource("BoxShape3D_median")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Median"]
+mesh = SubResource("BoxMesh_median")
+
+[node name="GantrySign" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 20)
+mesh = SubResource("BoxMesh_gantry")
+surface_material_override/0 = SubResource("Mat_gantry")
+
+[node name="GantryText" type="Label3D" parent="GantrySign"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
+text = "NH-48 EXPRESSWAY  |  DELHI 250 KM"
+font_size = 64
+
+[node name="RestStopCanopy" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 2.25, -104)
+mesh = SubResource("BoxMesh_pump")
+
+[node name="RestStopLabel" type="Label3D" parent="RestStopCanopy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+text = "BHARAT FUEL & REST STOP"
+font_size = 46

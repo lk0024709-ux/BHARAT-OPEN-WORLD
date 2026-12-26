@@ -1,0 +1,42 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player_ragav.tscn" id="1_player"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_jaipur"]
+sky_top_color = Color(0.27, 0.54, 0.84, 1)
+sky_horizon_color = Color(0.89, 0.78, 0.67, 1)
+ground_bottom_color = Color(0.42, 0.36, 0.30, 1)
+ground_horizon_color = Color(0.75, 0.67, 0.58, 1)
+
+[sub_resource type="Sky" id="Sky_res"]
+sky_material = SubResource("Sky_jaipur")
+
+[sub_resource type="Environment" id="Env_mobile"]
+background_mode = 2
+sky = SubResource("Sky_res")
+ambient_light_source = 3
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.87, 0.79, 0.70, 1)
+fog_density = 0.0014
+
+[node name="WorldRoot" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_mobile")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 60, 0)
+light_color = Color(1, 0.94, 0.85, 1)
+light_energy = 1.15
+shadow_enabled = true
+directional_shadow_max_distance = 120.0
+
+[node name="StreamingRoot" type="Node3D" parent="."]
+
+[node name="TrafficPool" type="Node3D" parent="."]
+
+[node name="NPCPool" type="Node3D" parent="."]
+
+[node name="PlayerRagav" parent="." instance=ExtResource("1_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 18)

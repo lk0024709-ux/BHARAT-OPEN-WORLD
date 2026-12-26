@@ -1,0 +1,138 @@
+{
+  "version": "1.0.0",
+  "region_id": "jaipur",
+  "chunks": [
+    {
+      "id": "jpr_old_city_center",
+      "district": "old_city",
+      "type": "dense_city",
+      "scene_path": "res://scenes/cities/jaipur/jaipur_old_city_chunk.tscn",
+      "procedural_builder": false,
+      "bounds_center": [0.0, 0.0, 0.0],
+      "size": [128.0, 128.0],
+      "traffic_lanes": [
+        {"from": [6.0, 0.0, 64.0], "to": [6.0, 0.0, -64.0]},
+        {"from": [-6.0, 0.0, -64.0], "to": [-6.0, 0.0, 64.0]},
+        {"from": [-64.0, 0.0, 6.0], "to": [64.0, 0.0, 6.0]},
+        {"from": [64.0, 0.0, -6.0], "to": [-64.0, 0.0, -6.0]}
+      ]
+    },
+    {
+      "id": "jpr_palace_north",
+      "district": "palace_district",
+      "type": "dense_city",
+      "procedural_builder": true,
+      "archetype": "jaipur_palace",
+      "bounds_center": [0.0, 0.0, -128.0],
+      "size": [128.0, 128.0],
+      "traffic_lanes": [
+        {"from": [6.0, 0.0, -64.0], "to": [6.0, 0.0, -192.0]},
+        {"from": [-6.0, 0.0, -192.0], "to": [-6.0, 0.0, -64.0]}
+      ]
+    },
+    {
+      "id": "jpr_old_city_east",
+      "district": "old_city",
+      "type": "dense_city",
+      "procedural_builder": true,
+      "archetype": "jaipur_bazaar",
+      "bounds_center": [128.0, 0.0, 0.0],
+      "size": [128.0, 128.0],
+      "traffic_lanes": [
+        {"from": [64.0, 0.0, 6.0], "to": [192.0, 0.0, 6.0]},
+        {"from": [192.0, 0.0, -6.0], "to": [64.0, 0.0, -6.0]}
+      ]
+    },
+    {
+      "id": "jpr_old_city_west",
+      "district": "old_city",
+      "type": "dense_city",
+      "procedural_builder": true,
+      "archetype": "jaipur_bazaar",
+      "bounds_center": [-128.0, 0.0, 0.0],
+      "size": [128.0, 128.0],
+      "traffic_lanes": [
+        {"from": [-192.0, 0.0, 6.0], "to": [-64.0, 0.0, 6.0]},
+        {"from": [-64.0, 0.0, -6.0], "to": [-192.0, 0.0, -6.0]}
+      ]
+    },
+    {
+      "id": "jpr_old_city_south",
+      "district": "old_city",
+      "type": "dense_city",
+      "procedural_builder": true,
+      "archetype": "jaipur_market_south",
+      "bounds_center": [0.0, 0.0, 128.0],
+      "size": [128.0, 128.0],
+      "traffic_lanes": [
+        {"from": [6.0, 0.0, 192.0], "to": [6.0, 0.0, 64.0]},
+        {"from": [-6.0, 0.0, 64.0], "to": [-6.0, 0.0, 192.0]}
+      ]
+    },
+    {
+      "id": "jpr_outer_ring_north",
+      "district": "outer_city",
+      "type": "normal_city",
+      "procedural_builder": true,
+      "archetype": "jaipur_outer",
+      "bounds_center": [0.0, 0.0, -320.0],
+      "size": [256.0, 256.0],
+      "traffic_lanes": [
+        {"from": [6.0, 0.0, -192.0], "to": [6.0, 0.0, -448.0]},
+        {"from": [-6.0, 0.0, -448.0], "to": [-6.0, 0.0, -192.0]}
+      ]
+    },
+    {
+      "id": "jpr_highway_junction_nh48",
+      "district": "highway_junction",
+      "type": "highway",
+      "scene_path": "res://scenes/highways/highway_segment_256.tscn",
+      "procedural_builder": false,
+      "bounds_center": [0.0, 0.0, -576.0],
+      "size": [256.0, 256.0],
+      "traffic_lanes": [
+        {"from": [7.5, 0.0, -448.0], "to": [7.5, 0.0, -704.0]},
+        {"from": [-7.5, 0.0, -704.0], "to": [-7.5, 0.0, -448.0]}
+      ]
+    },
+    {
+      "id": "nh48_corridor_01",
+      "district": "highway_junction",
+      "type": "highway",
+      "procedural_builder": true,
+      "archetype": "nh48_highway_512",
+      "bounds_center": [0.0, 0.0, -960.0],
+      "size": [512.0, 512.0],
+      "traffic_lanes": [
+        {"from": [7.5, 0.0, -704.0], "to": [7.5, 0.0, -1216.0]},
+        {"from": [-7.5, 0.0, -1216.0], "to": [-7.5, 0.0, -704.0]}
+      ]
+    },
+    {
+      "id": "aravalli_rural_edge_01",
+      "district": "rural_edge",
+      "type": "rural",
+      "procedural_builder": true,
+      "archetype": "rajasthan_rural_highway",
+      "bounds_center": [0.0, 0.0, -1472.0],
+      "size": [512.0, 512.0],
+      "traffic_lanes": [
+        {"from": [7.5, 0.0, -1216.0], "to": [7.5, 0.0, -1728.0]},
+        {"from": [-7.5, 0.0, -1728.0], "to": [-7.5, 0.0, -1216.0]}
+      ]
+    },
+    {
+      "id": "aravalli_rural_edge_02",
+      "district": "rural_edge",
+      "type": "rural",
+      "procedural_builder": true,
+      "archetype": "rajasthan_rural_highway",
+      "bounds_center": [0.0, 0.0, -1984.0],
+      "size": [512.0, 512.0],
+      "traffic_lanes": [
+        {"from": [7.5, 0.0, -1728.0], "to": [7.5, 0.0, -2240.0]},
+        {"from": [-7.5, 0.0, -2240.0], "to": [-7.5, 0.0, -1728.0]}
+      ]
+    }
+  ]
+}

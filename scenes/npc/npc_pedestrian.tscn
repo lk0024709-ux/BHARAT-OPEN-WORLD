@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_pedestrian.gd" id="1_npc"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc"]
+radius = 0.32
+height = 1.65
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_npc"]
+radius = 0.3
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_npc"]
+albedo_color = Color(0.24, 0.56, 0.68, 1)
+roughness = 0.85
+
+[node name="NPCPedestrian" type="CharacterBody3D"]
+collision_layer = 8
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_npc")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+mesh = SubResource("CapsuleMesh_npc")
+surface_material_override/0 = SubResource("Mat_npc")
+visibility_range_end = 150.0

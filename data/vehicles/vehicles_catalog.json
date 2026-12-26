@@ -1,0 +1,7 @@
+{
+  "vehicles": [
+    {"id": "sedan_amber", "name": "Rathore Street Sedan", "category": "car", "top_speed_kmh": 135, "fuel_capacity": 50.0, "scene_path": "res://scenes/vehicles/car_sedan.tscn"},
+    {"id": "bike_alpha", "name": "Alpha Commuter 200", "category": "motorcycle", "top_speed_kmh": 120, "fuel_capacity": 14.0, "scene_path": "res://scenes/vehicles/motorcycle.tscn"},
+    {"id": "traffic_hatch", "name": "City Hatchback", "category": "traffic", "top_speed_kmh": 75, "fuel_capacity": 40.0, "scene_path": "res://scenes/traffic/traffic_car.tscn"}
+  ]
+}

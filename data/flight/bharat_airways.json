@@ -1,0 +1,18 @@
+{
+  "airline": "BHARAT AIRWAYS",
+  "airports": [
+    {"city_id": "delhi_ncr", "code": "DEL", "name": "Delhi International"},
+    {"city_id": "jaipur", "code": "JAI", "name": "Jaipur International"},
+    {"city_id": "mumbai", "code": "BOM", "name": "Mumbai Coastal Terminal"},
+    {"city_id": "bengaluru", "code": "BLR", "name": "Bengaluru Tech Hub"},
+    {"city_id": "chennai", "code": "MAA", "name": "Chennai Bay Terminal"},
+    {"city_id": "kolkata", "code": "CCU", "name": "Kolkata Eastern Hub"},
+    {"city_id": "hyderabad", "code": "HYD", "name": "Hyderabad Deccan Terminal"},
+    {"city_id": "goa", "code": "GOI", "name": "Goa Coastal Terminal"}
+  ],
+  "base_fare_economy_inr": 4500,
+  "business_multiplier": 1.85,
+  "sample_routes": [
+    {"from": "JAI", "to": "BOM", "economy_inr": 5000, "business_inr": 9250}
+  ]
+}

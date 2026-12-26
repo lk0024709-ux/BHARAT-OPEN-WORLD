@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/traffic/traffic_vehicle_ai.gd" id="1_tai"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tcar"]
+size = Vector3(1.85, 1.15, 3.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tcar"]
+size = Vector3(1.8, 1.1, 3.85)
+
+[sub_resource type="StandardMaterial3D" id="Mat_tcar"]
+albedo_color = Color(0.84, 0.86, 0.90, 1)
+metallic = 0.3
+roughness = 0.4
+
+[node name="TrafficCar" type="CharacterBody3D"]
+collision_layer = 8
+script = ExtResource("1_tai")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("BoxShape3D_tcar")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_tcar")
+surface_material_override/0 = SubResource("Mat_tcar")
+visibility_range_end = 280.0

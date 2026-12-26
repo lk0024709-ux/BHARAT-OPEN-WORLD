@@ -1,0 +1,14 @@
+# Godot 4
+.godot/
+*.translation
+
+# Android / Build outputs
+build/
+*.apk
+*.aab
+*.keystore
+
+# OS / Editor
+.DS_Store
+__pycache__/
+*.pyc
