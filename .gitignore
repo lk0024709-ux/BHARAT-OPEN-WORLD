@@ -13,3 +13,4 @@ build/
 __pycache__/
 *.pyc
 cpp/bharat_mesh_gen
+cpp/optimize_ragav

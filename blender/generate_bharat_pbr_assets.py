@@ -361,6 +361,10 @@ def build_surya_pol_gate():
 
 
 def build_ragav_alpha():
+    custom_path = os.path.join(ROOT_DIR, "assets/characters/ragav_alpha.glb")
+    if os.path.exists(custom_path) and os.path.getsize(custom_path) > 100_000:
+        print("Preserving custom sculpted Ragav GLB:", custom_path)
+        return
     clear_scene()
     jacket = make_pbr_material("AlphaLeatherJacketPBR", (0.10, 0.11, 0.15), metallic=0.14, roughness=0.44, bump_strength=0.10)
     denim = make_pbr_material("DarkDenimPBR", (0.12, 0.15, 0.22), metallic=0.0, roughness=0.82, bump_strength=0.14)
