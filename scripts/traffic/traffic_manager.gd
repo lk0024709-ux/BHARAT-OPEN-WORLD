@@ -3,6 +3,7 @@ extends Node
 
 const TRAFFIC_CAR_SCENE_PATH: String = "res://scenes/traffic/traffic_car.tscn"
 const NPC_PEDESTRIAN_SCENE_PATH: String = "res://scenes/npc/npc_pedestrian.tscn"
+const NPC_FEMALE_SCENE_PATH: String = "res://scenes/npc/npc_female.tscn"
 
 var _traffic_root: Node3D = null
 var _npc_root: Node3D = null
@@ -80,9 +81,10 @@ func _populate_traffic_budget() -> void:
 func _populate_npc_budget() -> void:
 	if _active_npcs.size() >= SettingsManager.max_active_npcs:
 		return
-	if not ResourceLoader.exists(NPC_PEDESTRIAN_SCENE_PATH):
+	var npc_path: String = NPC_FEMALE_SCENE_PATH if (randi() % 2 == 0 and ResourceLoader.exists(NPC_FEMALE_SCENE_PATH)) else NPC_PEDESTRIAN_SCENE_PATH
+	if not ResourceLoader.exists(npc_path):
 		return
-	var packed := ResourceLoader.load(NPC_PEDESTRIAN_SCENE_PATH) as PackedScene
+	var packed := ResourceLoader.load(npc_path) as PackedScene
 	if packed == null:
 		return
 

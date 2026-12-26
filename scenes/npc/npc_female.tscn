@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/npc_pedestrian.gd" id="1_npc"]
+[ext_resource type="PackedScene" path="res://assets/characters/npc_female.glb" id="2_female_glb"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_npc_f"]
+radius = 0.32
+height = 1.65
+
+[node name="NPCFemale" type="CharacterBody3D"]
+collision_layer = 8
+script = ExtResource("1_npc")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_npc_f")
+
+[node name="VisualMesh" parent="." instance=ExtResource("2_female_glb")]

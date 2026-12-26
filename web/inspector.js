@@ -9,7 +9,8 @@ const MODELS = [
   { id: 'auto_rickshaw', label: 'Auto Rickshaw', path: './assets/vehicles/auto_rickshaw.glb', category: 'Vehicle' },
   { id: 'jaipur_haveli', label: 'Jaipur Haveli', path: './assets/buildings/jaipur_haveli.glb', category: 'Building' },
   { id: 'surya_pol_gate', label: 'Surya Pol Gate', path: './assets/buildings/surya_pol_gate.glb', category: 'Landmark' },
-  { id: 'ragav_alpha', label: 'Ragav (Alpha)', path: './assets/characters/ragav_alpha.glb', category: 'Character' }
+  { id: 'ragav_alpha', label: 'Ragav (Alpha)', path: './assets/characters/ragav_alpha.glb', category: 'Character' },
+  { id: 'npc_female', label: 'NPC Female', path: './assets/characters/npc_female.glb', category: 'Character' }
 ];
 
 const TEXTURE_SETS = [

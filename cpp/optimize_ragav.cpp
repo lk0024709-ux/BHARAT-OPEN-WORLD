@@ -187,25 +187,28 @@ struct PartOut {
 
 int main(int argc, char** argv) {
     if (argc < 3) {
-        std::cerr << "Usage: optimize_ragav <input_white_mesh.glb> <output_ragav.glb> [cell_size_m=0.0175]\n";
+        std::cerr << "Usage: optimize_ragav <input.glb> <output.glb> [cell_size_m=0.0175] [preset=ragav|female]\n";
         return 1;
     }
     fs::path inPath = argv[1];
     fs::path outPath = argv[2];
     float cellSize = (argc >= 4) ? std::stof(argv[3]) : 0.0175f;
+    std::string preset = (argc >= 5) ? argv[4] : "ragav";
+    bool isFemale = (preset == "female");
+    float targetHeight = isFemale ? 1.68f : 1.78f;
 
     RawMesh raw;
     if (!loadRawGlb(inPath, raw)) return 1;
     std::cout << "Loaded raw mesh: " << raw.positions.size() << " verts, " << (raw.indices.size() / 3) << " tris\n";
 
-    // 1. Normalize scale to 1.78m tall with feet at Y=0 and centered X/Z
+    // 1. Normalize scale to targetHeight with feet at Y=0 and centered X/Z
     Vec3 bmin = raw.positions[0], bmax = raw.positions[0];
     for (const auto& v : raw.positions) {
         bmin.x = std::min(bmin.x, v.x); bmin.y = std::min(bmin.y, v.y); bmin.z = std::min(bmin.z, v.z);
         bmax.x = std::max(bmax.x, v.x); bmax.y = std::max(bmax.y, v.y); bmax.z = std::max(bmax.z, v.z);
     }
     float rawHeight = std::max(0.01f, bmax.y - bmin.y);
-    float scale = 1.78f / rawHeight;
+    float scale = targetHeight / rawHeight;
     float cx = 0.5f * (bmin.x + bmax.x);
     float cz = 0.5f * (bmin.z + bmax.z);
     for (auto& v : raw.positions) {
@@ -214,49 +217,55 @@ int main(int argc, char** argv) {
         v.z = (v.z - cz) * scale;
     }
 
-    // 2. Spatial Vertex-Clustering Decimation for Android mobile performance (<15k tris)
-    std::unordered_map<CellKey, uint32_t, CellHash> cellToVert;
-    struct Accum { Vec3 sum{0,0,0}; uint32_t count = 0; };
-    std::vector<Accum> accums;
-    std::vector<uint32_t> remap(raw.positions.size());
-
-    for (size_t i = 0; i < raw.positions.size(); ++i) {
-        const Vec3& p = raw.positions[i];
-        CellKey key{
-            static_cast<int32_t>(std::floor(p.x / cellSize)),
-            static_cast<int32_t>(std::floor(p.y / cellSize)),
-            static_cast<int32_t>(std::floor(p.z / cellSize))
-        };
-        auto it = cellToVert.find(key);
-        if (it == cellToVert.end()) {
-            uint32_t id = static_cast<uint32_t>(accums.size());
-            cellToVert[key] = id;
-            accums.push_back({p, 1});
-            remap[i] = id;
-        } else {
-            uint32_t id = it->second;
-            accums[id].sum = accums[id].sum + p;
-            accums[id].count += 1;
-            remap[i] = id;
-        }
-    }
-
-    std::vector<Vec3> decPos(accums.size());
-    for (size_t i = 0; i < accums.size(); ++i) {
-        decPos[i] = accums[i].sum * (1.0f / static_cast<float>(accums[i].count));
-    }
-
+    // 2. Spatial Vertex-Clustering Decimation (skipped when cellSize <= 0)
+    std::vector<Vec3> decPos;
     std::vector<uint32_t> decIndices;
-    decIndices.reserve(raw.indices.size());
-    for (size_t i = 0; i + 2 < raw.indices.size(); i += 3) {
-        uint32_t a = remap[raw.indices[i]];
-        uint32_t b = remap[raw.indices[i + 1]];
-        uint32_t c = remap[raw.indices[i + 2]];
-        if (a != b && b != c && a != c) {
-            decIndices.push_back(a);
-            decIndices.push_back(b);
-            decIndices.push_back(c);
+    if (cellSize > 0.0f) {
+        std::unordered_map<CellKey, uint32_t, CellHash> cellToVert;
+        struct Accum { Vec3 sum{0,0,0}; uint32_t count = 0; };
+        std::vector<Accum> accums;
+        std::vector<uint32_t> remap(raw.positions.size());
+
+        for (size_t i = 0; i < raw.positions.size(); ++i) {
+            const Vec3& p = raw.positions[i];
+            CellKey key{
+                static_cast<int32_t>(std::floor(p.x / cellSize)),
+                static_cast<int32_t>(std::floor(p.y / cellSize)),
+                static_cast<int32_t>(std::floor(p.z / cellSize))
+            };
+            auto it = cellToVert.find(key);
+            if (it == cellToVert.end()) {
+                uint32_t id = static_cast<uint32_t>(accums.size());
+                cellToVert[key] = id;
+                accums.push_back({p, 1});
+                remap[i] = id;
+            } else {
+                uint32_t id = it->second;
+                accums[id].sum = accums[id].sum + p;
+                accums[id].count += 1;
+                remap[i] = id;
+            }
         }
+
+        decPos.resize(accums.size());
+        for (size_t i = 0; i < accums.size(); ++i) {
+            decPos[i] = accums[i].sum * (1.0f / static_cast<float>(accums[i].count));
+        }
+
+        decIndices.reserve(raw.indices.size());
+        for (size_t i = 0; i + 2 < raw.indices.size(); i += 3) {
+            uint32_t a = remap[raw.indices[i]];
+            uint32_t b = remap[raw.indices[i + 1]];
+            uint32_t c = remap[raw.indices[i + 2]];
+            if (a != b && b != c && a != c) {
+                decIndices.push_back(a);
+                decIndices.push_back(b);
+                decIndices.push_back(c);
+            }
+        }
+    } else {
+        decPos = std::move(raw.positions);
+        decIndices = std::move(raw.indices);
     }
 
     // 3. Area-weighted smooth vertex normals
@@ -276,15 +285,16 @@ int main(int argc, char** argv) {
     for (int m = 0; m < 5; ++m) parts[m].matIdx = m;
 
     auto classifyTri = [&](Vec3 centroid) -> int {
-        float h = centroid.y / 1.78f;
+        float h = centroid.y / targetHeight;
         float ax = std::abs(centroid.x);
-        if (h < 0.08f) return 3;                                // Rugged Boots
-        if (h < 0.49f) return 1;                                // Dark Cargo Denim
-        if (h >= 0.935f || (h >= 0.895f && centroid.z < -0.01f)) return 3; // Hair
+        float armThresh = isFemale ? 0.45f : 0.56f;
+        if (h < 0.08f) return 3;                                // Footwear
+        if (h < (isFemale ? 0.44f : 0.49f)) return 1;           // Trousers / Leggings
+        if (h >= 0.935f || (h >= 0.890f && centroid.z < -0.01f)) return 3; // Hair
         if (h >= 0.845f) return 2;                              // Head / Face / Neck Skin
-        if (h >= 0.72f && ax > 0.56f) return 2;                 // Exposed Hands Skin
-        if (h >= 0.815f && h < 0.855f && ax < 0.16f) return 4;  // Saffron Alpha Collar Trim
-        return 0;                                               // Tailored Leather Jacket
+        if (h >= 0.72f && ax > armThresh) return 2;             // Exposed Hands Skin
+        if (h >= 0.815f && h < 0.855f && ax < 0.16f) return 4;  // Collar / Dupatta Trim
+        return 0;                                               // Top / Kurti / Jacket
     };
 
     std::vector<std::unordered_map<uint32_t, uint32_t>> partVertRemap(5);
@@ -303,7 +313,7 @@ int main(int argc, char** argv) {
                 p.positions.push_back(vp);
                 p.normals.push_back(decNormals[idx]);
                 float u = std::atan2(vp.x, vp.z) / (2.0f * kPi) + 0.5f;
-                float v = vp.y / 1.78f;
+                float v = vp.y / targetHeight;
                 p.uvs.push_back({u, v});
                 p.indices.push_back(newId);
             } else {
@@ -313,13 +323,20 @@ int main(int argc, char** argv) {
     }
 
     // 5. Write optimized multi-material PBR glTF 2.0 .glb
-    std::vector<MaterialDef> mats = {
+    std::vector<MaterialDef> mats = isFemale ? std::vector<MaterialDef>{
+        {"JaipurKurtiPBR",         {0.78f, 0.24f, 0.30f, 1.0f}, 0.04f, 0.72f},
+        {"IndigoTrousersPBR",      {0.11f, 0.14f, 0.24f, 1.0f}, 0.00f, 0.80f},
+        {"SkinTonePBR",            {0.74f, 0.52f, 0.39f, 1.0f}, 0.00f, 0.56f},
+        {"HairFootwearPBR",        {0.07f, 0.06f, 0.07f, 1.0f}, 0.06f, 0.42f},
+        {"SaffronDupattaTrimPBR",  {0.94f, 0.62f, 0.16f, 1.0f}, 0.10f, 0.58f},
+    } : std::vector<MaterialDef>{
         {"AlphaLeatherJacketPBR", {0.10f, 0.11f, 0.15f, 1.0f}, 0.14f, 0.42f},
         {"DarkDenimPBR",          {0.12f, 0.15f, 0.22f, 1.0f}, 0.00f, 0.82f},
         {"SkinTonePBR",           {0.72f, 0.50f, 0.37f, 1.0f}, 0.00f, 0.56f},
         {"AlphaBootsHairPBR",     {0.06f, 0.06f, 0.07f, 1.0f}, 0.10f, 0.38f},
         {"AlphaSaffronTrimPBR",   {0.92f, 0.45f, 0.12f, 1.0f}, 0.35f, 0.34f},
     };
+    std::string nodeName = outPath.stem().string();
 
     std::vector<uint8_t> bin;
     struct BV { size_t offset, length; int target; };
@@ -368,9 +385,9 @@ int main(int argc, char** argv) {
 
     std::ostringstream js;
     js << std::fixed << std::setprecision(5);
-    js << "{\"asset\":{\"version\":\"2.0\",\"generator\":\"BHARAT C++20 Ragav Mesh Optimizer\"},\"scene\":0,\"scenes\":[{\"nodes\":[0]}],";
-    js << "\"nodes\":[{\"mesh\":0,\"name\":\"ragav_alpha\"}],";
-    js << "\"meshes\":[{\"name\":\"ragav_alpha\",\"primitives\":[";
+    js << "{\"asset\":{\"version\":\"2.0\",\"generator\":\"BHARAT C++20 Character PBR Optimizer\"},\"scene\":0,\"scenes\":[{\"nodes\":[0]}],";
+    js << "\"nodes\":[{\"mesh\":0,\"name\":\"" << nodeName << "\"}],";
+    js << "\"meshes\":[{\"name\":\"" << nodeName << "\",\"primitives\":[";
     for (size_t i = 0; i < prims.size(); ++i) {
         if (i) js << ",";
         js << "{\"attributes\":{\"POSITION\":" << prims[i].pos << ",\"NORMAL\":" << prims[i].nrm
