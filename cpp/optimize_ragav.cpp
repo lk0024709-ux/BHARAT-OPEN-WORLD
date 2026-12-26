@@ -206,26 +206,44 @@ int main(int argc, char** argv) {
     fs::path texDir = (argc >= 6) ? fs::path(argv[5]) : (outPath.parent_path().parent_path() / "textures");
     bool isFemale = (preset == "female");
     bool isRagavTex = (preset == "ragav-tex");
-    float targetHeight = isFemale ? 1.68f : 1.78f;
+    bool isCoupeTex = (preset == "coupe-tex");
+    float targetHeight = isFemale ? 1.68f : (isCoupeTex ? 1.32f : 1.78f);
 
     RawMesh raw;
     if (!loadRawGlb(inPath, raw)) return 1;
     std::cout << "Loaded raw mesh: " << raw.positions.size() << " verts, " << (raw.indices.size() / 3) << " tris\n";
 
-    // 1. Normalize scale to targetHeight with feet at Y=0 and centered X/Z
+    // 1. Normalize scale & orientation
     Vec3 bmin = raw.positions[0], bmax = raw.positions[0];
     for (const auto& v : raw.positions) {
         bmin.x = std::min(bmin.x, v.x); bmin.y = std::min(bmin.y, v.y); bmin.z = std::min(bmin.z, v.z);
         bmax.x = std::max(bmax.x, v.x); bmax.y = std::max(bmax.y, v.y); bmax.z = std::max(bmax.z, v.z);
     }
-    float rawHeight = std::max(0.01f, bmax.y - bmin.y);
-    float scale = targetHeight / rawHeight;
-    float cx = 0.5f * (bmin.x + bmax.x);
-    float cz = 0.5f * (bmin.z + bmax.z);
-    for (auto& v : raw.positions) {
-        v.x = (v.x - cx) * scale;
-        v.y = (v.y - bmin.y) * scale;
-        v.z = (v.z - cz) * scale;
+    if (isCoupeTex) {
+        float lenX = std::max(0.01f, bmax.x - bmin.x);
+        float htY = std::max(0.01f, bmax.y - bmin.y);
+        float widZ = std::max(0.01f, bmax.z - bmin.z);
+        float sx = 1.92f / widZ;
+        float sy = 1.32f / htY;
+        float sz = 4.38f / lenX;
+        float cx = 0.5f * (bmin.x + bmax.x);
+        float cz = 0.5f * (bmin.z + bmax.z);
+        for (auto& v : raw.positions) {
+            float nx = (v.z - cz) * sx;
+            float ny = (v.y - bmin.y) * sy;
+            float nz = -(v.x - cx) * sz;
+            v = {nx, ny, nz};
+        }
+    } else {
+        float rawHeight = std::max(0.01f, bmax.y - bmin.y);
+        float scale = targetHeight / rawHeight;
+        float cx = 0.5f * (bmin.x + bmax.x);
+        float cz = 0.5f * (bmin.z + bmax.z);
+        for (auto& v : raw.positions) {
+            v.x = (v.x - cx) * scale;
+            v.y = (v.y - bmin.y) * scale;
+            v.z = (v.z - cz) * scale;
+        }
     }
 
     // 2. Spatial Vertex-Clustering Decimation (skipped when cellSize <= 0)
@@ -290,22 +308,29 @@ int main(int argc, char** argv) {
     }
     for (auto& n : decNormals) n = normalize(n);
 
-    // Compute post-normalization X bounds for exact planar orthographic UV mapping
+    // Compute post-normalization bounds for exact planar orthographic UV mapping
     float normMinX = decPos[0].x, normMaxX = decPos[0].x;
     float normMinY = decPos[0].y, normMaxY = decPos[0].y;
+    float normMinZ = decPos[0].z, normMaxZ = decPos[0].z;
     for (const auto& v : decPos) {
         normMinX = std::min(normMinX, v.x); normMaxX = std::max(normMaxX, v.x);
         normMinY = std::min(normMinY, v.y); normMaxY = std::max(normMaxY, v.y);
+        normMinZ = std::min(normMinZ, v.z); normMaxZ = std::max(normMaxZ, v.z);
     }
     float spanX = std::max(0.01f, normMaxX - normMinX);
     float spanY = std::max(0.01f, normMaxY - normMinY);
+    float spanZ = std::max(0.01f, normMaxZ - normMinZ);
 
     // 4. Partition triangles into PBR material zones
-    int numMats = isRagavTex ? 2 : 5;
+    int numMats = (isRagavTex || isCoupeTex) ? 2 : 5;
     std::vector<PartOut> parts(numMats);
     for (int m = 0; m < numMats; ++m) parts[m].matIdx = m;
 
     auto classifyTri = [&](Vec3 centroid, Vec3 triNormal) -> int {
+        if (isCoupeTex) {
+            if (centroid.y < 0.08f) return 1; // Tire contact / underbody
+            return 0;                         // Textured PBR coupe body & wheels
+        }
         float h = centroid.y / targetHeight;
         if (isRagavTex) {
             if (h > 0.855f && triNormal.z < -0.15f) return 1; // Back of head -> dark hair
@@ -338,12 +363,17 @@ int main(int argc, char** argv) {
                 const Vec3& vp = decPos[idx];
                 p.positions.push_back(vp);
                 p.normals.push_back(decNormals[idx]);
-                float u = isRagavTex
-                    ? std::clamp((vp.x - normMinX) / spanX, 0.002f, 0.998f)
-                    : (std::atan2(vp.x, vp.z) / (2.0f * kPi) + 0.5f);
-                float v = isRagavTex
-                    ? std::clamp(1.0f - (vp.y - normMinY) / spanY, 0.002f, 0.998f)
-                    : (vp.y / targetHeight);
+                float u = 0.0f, v = 0.0f;
+                if (isCoupeTex) {
+                    u = std::clamp(1.0f - (vp.z - normMinZ) / spanZ, 0.002f, 0.998f);
+                    v = std::clamp(1.0f - (vp.y - normMinY) / spanY, 0.002f, 0.998f);
+                } else if (isRagavTex) {
+                    u = std::clamp((vp.x - normMinX) / spanX, 0.002f, 0.998f);
+                    v = std::clamp(1.0f - (vp.y - normMinY) / spanY, 0.002f, 0.998f);
+                } else {
+                    u = std::atan2(vp.x, vp.z) / (2.0f * kPi) + 0.5f;
+                    v = vp.y / targetHeight;
+                }
                 p.uvs.push_back({u, v});
                 p.indices.push_back(newId);
             } else {
@@ -355,7 +385,20 @@ int main(int argc, char** argv) {
     // 5. Write optimized multi-material PBR glTF 2.0 .glb
     std::vector<std::vector<uint8_t>> imagesPng;
     std::vector<MaterialDef> mats;
-    if (isRagavTex) {
+    if (isCoupeTex) {
+        auto alb = readFileBytes(texDir / "coupe_albedo.png");
+        auto nrm = readFileBytes(texDir / "coupe_normal.png");
+        auto orm = readFileBytes(texDir / "coupe_orm.png");
+        if (alb.empty() || nrm.empty() || orm.empty()) {
+            std::cerr << "Missing coupe_*.png textures in " << texDir << "\n";
+            return 1;
+        }
+        imagesPng = {alb, nrm, orm};
+        mats = {
+            {"CoupeTexturedPBR",     {1.0f, 1.0f, 1.0f, 1.0f}, 1.0f, 1.0f, 0, 1, 2},
+            {"CoupeUnderbodyTirePBR",{0.06f, 0.06f, 0.07f, 1.0f}, 0.05f, 0.88f, -1, -1, -1},
+        };
+    } else if (isRagavTex) {
         auto alb = readFileBytes(texDir / "ragav_albedo.png");
         auto nrm = readFileBytes(texDir / "ragav_normal.png");
         auto orm = readFileBytes(texDir / "ragav_orm.png");

@@ -10,7 +10,8 @@ const MODELS = [
   { id: 'jaipur_haveli', label: 'Jaipur Haveli', path: './assets/buildings/jaipur_haveli.glb', category: 'Building' },
   { id: 'surya_pol_gate', label: 'Surya Pol Gate', path: './assets/buildings/surya_pol_gate.glb', category: 'Landmark' },
   { id: 'ragav_alpha', label: 'Ragav (Alpha)', path: './assets/characters/ragav_alpha.glb', category: 'Character' },
-  { id: 'npc_female', label: 'NPC Female', path: './assets/characters/npc_female.glb', category: 'Character' }
+  { id: 'npc_female', label: 'NPC Female', path: './assets/characters/npc_female.glb', category: 'Character' },
+  { id: 'sports_coupe', label: 'Sports Coupe', path: './assets/vehicles/sports_coupe.glb', category: 'Vehicle' }
 ];
 
 const TEXTURE_SETS = [
@@ -59,6 +60,16 @@ const TEXTURE_SETS = [
     roughness: './assets/textures/ragav_orm.png',
     ao: './assets/textures/ragav_orm.png',
     metalness: 0.25,
+    isOrm: true
+  },
+  {
+    id: 'sports_coupe_pbr',
+    label: 'Sports Coupe PBR',
+    albedo: './assets/textures/coupe_albedo.png',
+    normal: './assets/textures/coupe_normal.png',
+    roughness: './assets/textures/coupe_orm.png',
+    ao: './assets/textures/coupe_orm.png',
+    metalness: 0.85,
     isOrm: true
   }
 ];
