@@ -1,0 +1,7 @@
+{
+  "weapons": [
+    {"id": "ak74_alpha", "name": "AK-74M Classic", "category": "assault_rifle", "caliber": "5.45x39mm", "mag_size": 30, "glb_path": "res://assets/weapons/ak74_alpha.glb"},
+    {"id": "scar_tan_rifle", "name": "SCAR-H Tactical FDE", "category": "battle_rifle", "caliber": "7.62x51mm", "mag_size": 20, "glb_path": "res://assets/weapons/scar_tan_rifle.glb"},
+    {"id": "ump_tactical_smg", "name": "UMP-45 Tactical Optic", "category": "smg", "caliber": ".45 ACP", "mag_size": 25, "glb_path": "res://assets/weapons/ump_tactical_smg.glb"}
+  ]
+}

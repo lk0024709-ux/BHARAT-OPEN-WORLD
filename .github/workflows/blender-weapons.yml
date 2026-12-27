@@ -1,0 +1,54 @@
+name: Blender High-Poly Weapons Export
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'blender/build_*.py'
+      - 'blender/export_weapons.py'
+      - '.github/workflows/blender-weapons.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-weapons:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender (headless)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+
+      - name: Build & Export High-Poly Weapons (.glb)
+        run: |
+          blender --background --python blender/export_weapons.py
+
+      - name: Verify exported weapon GLBs
+        run: |
+          python3 -c '
+          import struct, json, pathlib
+          for g in sorted(pathlib.Path("assets/weapons").glob("*.glb")):
+              data = g.read_bytes()
+              magic, ver, length = struct.unpack("<III", data[:12])
+              jlen = struct.unpack("<I", data[12:16])[0]
+              gltf = json.loads(data[20:20+jlen].decode("utf-8"))
+              assert magic == 0x46546C67 and ver == 2 and length == len(data)
+              tris = sum(gltf["accessors"][p["indices"]]["count"]//3 for m in gltf["meshes"] for p in m["primitives"])
+              print(f"{g.name}: {tris} tris, {len(data)//1024} KB")
+          '
+
+      - name: Commit & Push Exported Weapons to GitHub
+        run: |
+          git config user.name "bharat-asset-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/weapons/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(weapons): export high-poly Blender PBR weapon GLBs"
+            git push
+          else
+            echo "No weapon GLB changes to commit."
+          fi
