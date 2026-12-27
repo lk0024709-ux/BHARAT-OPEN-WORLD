@@ -11,7 +11,10 @@ const MODELS = [
   { id: 'surya_pol_gate', label: 'Surya Pol Gate', path: './assets/buildings/surya_pol_gate.glb', category: 'Landmark' },
   { id: 'ragav_alpha', label: 'Ragav (Alpha)', path: './assets/characters/ragav_alpha.glb', category: 'Character' },
   { id: 'npc_female', label: 'NPC Female', path: './assets/characters/npc_female.glb', category: 'Character' },
-  { id: 'sports_coupe', label: 'Sports Coupe', path: './assets/vehicles/sports_coupe.glb', category: 'Vehicle' }
+  { id: 'sports_coupe', label: 'Sports Coupe', path: './assets/vehicles/sports_coupe.glb', category: 'Vehicle' },
+  { id: 'ak74_alpha', label: 'AK-74M', path: './assets/weapons/ak74_alpha.glb', category: 'Weapon' },
+  { id: 'scar_tan_rifle', label: 'SCAR-H Tan', path: './assets/weapons/scar_tan_rifle.glb', category: 'Weapon' },
+  { id: 'ump_tactical_smg', label: 'UMP-45 Optic', path: './assets/weapons/ump_tactical_smg.glb', category: 'Weapon' }
 ];
 
 const TEXTURE_SETS = [
