@@ -37,8 +37,8 @@ jobs:
         if: github.event.inputs.generator != 'cpp'
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
-          blender --background --python blender/generate_bharat_pbr_assets.py
+          sudo apt-get install -y blender python3-numpy
+          blender --background --python-exit-code 1 --python blender/generate_bharat_pbr_assets.py
 
       - name: Commit & Push Exported PBR .glb Assets to GitHub
         run: |

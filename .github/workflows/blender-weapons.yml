@@ -18,20 +18,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Blender (headless)
+      - name: Install Blender & NumPy (headless)
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender
+          sudo apt-get install -y blender python3-numpy
 
       - name: Build & Export High-Poly Weapons (.glb)
         run: |
-          blender --background --python blender/export_weapons.py
+          blender --background --python-exit-code 1 --python blender/export_weapons.py
 
       - name: Verify exported weapon GLBs
         run: |
           python3 -c '
           import struct, json, pathlib
-          for g in sorted(pathlib.Path("assets/weapons").glob("*.glb")):
+          glbs = sorted(pathlib.Path("assets/weapons").glob("*.glb"))
+          assert len(glbs) == 3, f"Expected 3 weapon GLBs, got {len(glbs)}"
+          for g in glbs:
               data = g.read_bytes()
               magic, ver, length = struct.unpack("<III", data[:12])
               jlen = struct.unpack("<I", data[12:16])[0]
