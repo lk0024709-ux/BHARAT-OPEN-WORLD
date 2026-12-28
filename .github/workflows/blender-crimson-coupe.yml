@@ -1,0 +1,58 @@
+name: Blender Crimson GR Coupe Export
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'blender/build_crimson_coupe.py'
+      - 'blender/export_crimson_coupe.py'
+      - 'assets/textures/vehicles/**'
+      - '.github/workflows/blender-crimson-coupe.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-crimson-coupe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Blender & NumPy (headless)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender python3-numpy
+
+      - name: Build & Export UE5-Detail Crimson GR Coupe (.glb)
+        run: |
+          blender --background --python-exit-code 1 --python blender/export_crimson_coupe.py
+
+      - name: Verify exported Crimson GR GLB
+        run: |
+          python3 -c '
+          import struct, json, pathlib
+          g = pathlib.Path("assets/vehicles/crimson_gt_coupe.glb")
+          data = g.read_bytes()
+          magic, ver, length = struct.unpack("<III", data[:12])
+          jlen = struct.unpack("<I", data[12:16])[0]
+          gltf = json.loads(data[20:20+jlen].decode("utf-8"))
+          assert magic == 0x46546C67 and ver == 2 and length == len(data)
+          tris = sum(gltf["accessors"][p["indices"]]["count"]//3 for m in gltf["meshes"] for p in m["primitives"])
+          imgs = len(gltf.get("images", []))
+          print(f"{g.name}: {tris} tris, {len(data)//1024} KB, images={imgs}")
+          assert imgs >= 9, f"Expected embedded PBR textures, got {imgs}"
+          '
+
+      - name: Commit & Push Exported Crimson GR GLB
+        run: |
+          git config user.name "bharat-asset-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/vehicles/crimson_gt_coupe.glb
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(vehicle): export fine-detail PBR crimson_gt_coupe.glb"
+            git pull --rebase --autostash origin main
+            git push
+          else
+            echo "No changes to crimson_gt_coupe.glb."
+          fi
