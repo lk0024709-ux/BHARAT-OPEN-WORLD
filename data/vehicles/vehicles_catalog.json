@@ -4,6 +4,8 @@
     {"id": "sports_coupe", "name": "Alpha GT Coupe", "category": "sports_car", "top_speed_kmh": 185, "fuel_capacity": 55.0, "scene_path": "res://scenes/vehicles/car_sports_coupe.tscn"},
     {"id": "crimson_gt_coupe", "name": "Alpha Crimson GR", "category": "sports_car", "top_speed_kmh": 210, "fuel_capacity": 60.0, "scene_path": "res://scenes/vehicles/car_crimson_gt.tscn"},
     {"id": "bike_alpha", "name": "Alpha Commuter 200", "category": "motorcycle", "top_speed_kmh": 120, "fuel_capacity": 14.0, "scene_path": "res://scenes/vehicles/motorcycle.tscn"},
+    {"id": "scooter_jupiter", "name": "Bharat Jupiter 125", "category": "scooter", "top_speed_kmh": 95, "fuel_capacity": 6.0, "scene_path": "res://scenes/vehicles/scooter_jupiter.tscn"},
+    {"id": "bike_splendor", "name": "Heroic Splendor 110", "category": "motorcycle", "top_speed_kmh": 105, "fuel_capacity": 11.0, "scene_path": "res://scenes/vehicles/bike_splendor.tscn"},
     {"id": "traffic_hatch", "name": "City Hatchback", "category": "traffic", "top_speed_kmh": 75, "fuel_capacity": 40.0, "scene_path": "res://scenes/traffic/traffic_car.tscn"}
   ]
 }

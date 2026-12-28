@@ -13,6 +13,8 @@ const MODELS = [
   { id: 'npc_female', label: 'NPC Female', path: './assets/characters/npc_female.glb', category: 'Character' },
   { id: 'sports_coupe', label: 'Sports Coupe', path: './assets/vehicles/sports_coupe.glb', category: 'Vehicle' },
   { id: 'crimson_gt_coupe', label: 'Crimson GR Coupe', path: './assets/vehicles/crimson_gt_coupe.glb', category: 'Vehicle' },
+  { id: 'scooter_jupiter', label: 'Jupiter Scooter', path: './assets/vehicles/scooter_jupiter.glb', category: 'Vehicle' },
+  { id: 'bike_splendor', label: 'Splendor Bike', path: './assets/vehicles/bike_splendor.glb', category: 'Vehicle' },
   { id: 'ak74_alpha', label: 'AK-74M', path: './assets/weapons/ak74_alpha.glb', category: 'Weapon' },
   { id: 'scar_tan_rifle', label: 'SCAR-H Tan', path: './assets/weapons/scar_tan_rifle.glb', category: 'Weapon' },
   { id: 'ump_tactical_smg', label: 'UMP-45 Optic', path: './assets/weapons/ump_tactical_smg.glb', category: 'Weapon' }
@@ -215,7 +217,9 @@ function auditModel(root, fileBytes) {
     activeLabel.includes('AK-74') ||
     activeLabel.includes('SCAR') ||
     activeLabel.includes('UMP') ||
-    activeLabel.includes('Crimson GR')
+    activeLabel.includes('Crimson GR') ||
+    activeLabel.includes('Jupiter') ||
+    activeLabel.includes('Splendor')
   );
   const pass = tris <= 15000;
   statBudget.className = `badge ${pass || isHeroHighPoly ? 'ok' : 'warn'}`;

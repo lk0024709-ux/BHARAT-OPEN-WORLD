@@ -1,0 +1,32 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_controller.gd" id="1_veh"]
+[ext_resource type="PackedScene" path="res://assets/vehicles/bike_splendor.glb" id="2_spl_glb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_spl"]
+size = Vector3(0.74, 1.08, 2.02)
+
+[node name="BikeSplendor" type="CharacterBody3D"]
+collision_layer = 4
+script = ExtResource("1_veh")
+vehicle_id = "bike_splendor"
+display_name = "Heroic Splendor 110"
+max_speed_kmh = 105.0
+acceleration_mps2 = 11.5
+turn_rate_rad = 2.7
+fuel = 11.0
+max_fuel = 11.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_spl")
+
+[node name="SplendorModel" parent="." instance=ExtResource("2_spl_glb")]
+
+[node name="ChasePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+
+[node name="Camera3D" type="Camera3D" parent="ChasePivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0.35, 4.5)
+fov = 74.0
+far = 1500.0

@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/vehicles/car_sedan.tscn" id="1_sedan"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/motorcycle.tscn" id="2_bike"]
@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/asphalt_road_roughness.png" id="7_asph_rgh"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/car_sports_coupe.tscn" id="8_coupe"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/car_crimson_gt.tscn" id="9_crimson_gt"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/scooter_jupiter.tscn" id="10_jupiter"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/bike_splendor.tscn" id="11_splendor"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_ground"]
 size = Vector3(128, 1, 128)
@@ -142,3 +144,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0.2, 24)
 
 [node name="SafehouseCrimsonGT" parent="." instance=ExtResource("9_crimson_gt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.2, 16)
+
+[node name="MetroJupiterScooter" parent="." instance=ExtResource("10_jupiter")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0.2, -22)
+
+[node name="GarageSplendorBike" parent="." instance=ExtResource("11_splendor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0.2, 18)
