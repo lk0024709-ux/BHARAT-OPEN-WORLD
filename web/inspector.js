@@ -77,6 +77,26 @@ const TEXTURE_SETS = [
     ao: './assets/textures/coupe_orm.png',
     metalness: 0.85,
     isOrm: true
+  },
+  {
+    id: 'tvs_jupiter_pbr',
+    label: 'TVS Jupiter PBR',
+    albedo: './assets/textures/jupiter_albedo.png',
+    normal: './assets/textures/jupiter_normal.png',
+    roughness: './assets/textures/jupiter_orm.png',
+    ao: './assets/textures/jupiter_orm.png',
+    metalness: 0.85,
+    isOrm: true
+  },
+  {
+    id: 'hero_splendor_pbr',
+    label: 'Hero Splendor PBR',
+    albedo: './assets/textures/splendor_albedo.png',
+    normal: './assets/textures/splendor_normal.png',
+    roughness: './assets/textures/splendor_orm.png',
+    ao: './assets/textures/splendor_orm.png',
+    metalness: 0.85,
+    isOrm: true
   }
 ];
 

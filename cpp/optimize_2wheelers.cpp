@@ -131,7 +131,20 @@ struct MaterialDef {
     float metallic;
     float roughness;
     std::array<float, 3> emissive{0, 0, 0};
+    int baseColorTex = -1;
+    int normalTex = -1;
+    int ormTex = -1;
 };
+
+static bool readFileBytes(const fs::path& p, std::vector<uint8_t>& out) {
+    std::ifstream f(p, std::ios::binary | std::ios::ate);
+    if (!f) return false;
+    auto sz = f.tellg();
+    if (sz <= 0) return false;
+    out.resize(static_cast<size_t>(sz));
+    f.seekg(0);
+    return static_cast<bool>(f.read(reinterpret_cast<char*>(out.data()), sz));
+}
 
 struct PartOut {
     int matIdx = 0;
@@ -143,13 +156,15 @@ struct PartOut {
 
 int main(int argc, char** argv) {
     if (argc < 4) {
-        std::cerr << "Usage: optimize_2wheelers <input.glb> <output.glb> <preset: jupiter|splendor>\n";
+        std::cerr << "Usage: optimize_2wheelers <input.glb> <output.glb> <preset: jupiter|splendor> [tex_prefix]\n";
         return 1;
     }
     fs::path inPath = argv[1];
     fs::path outPath = argv[2];
     std::string preset = argv[3];
+    std::string texPrefix = (argc >= 5) ? argv[4] : "";
     bool isJupiter = (preset == "jupiter");
+    bool hasTextures = !texPrefix.empty();
 
     RawMesh raw;
     if (!loadRawGlb(inPath, raw)) {
@@ -175,12 +190,19 @@ int main(int argc, char** argv) {
     float cx = 0.5f * (bmin.x + bmax.x);
     float cz = 0.5f * (bmin.z + bmax.z);
 
+    float normMinY = 1e9f, normMaxY = -1e9f, normMinZ = 1e9f, normMaxZ = -1e9f;
     for (auto& v : raw.positions) {
         float nx = (v.z - cz) * sx;
         float ny = (v.y - bmin.y) * sy;
         float nz = -(v.x - cx) * sz;
         v = {nx, ny, nz};
+        normMinY = std::min(normMinY, ny);
+        normMaxY = std::max(normMaxY, ny);
+        normMinZ = std::min(normMinZ, nz);
+        normMaxZ = std::max(normMaxZ, nz);
     }
+    float spanY = std::max(0.01f, normMaxY - normMinY);
+    float spanZ = std::max(0.01f, normMaxZ - normMinZ);
 
     // Smooth area-weighted vertex normals
     std::vector<Vec3> normals(raw.positions.size(), {0, 0, 0});
@@ -194,7 +216,16 @@ int main(int argc, char** argv) {
     for (auto& n : normals) n = normalize(n);
 
     std::vector<MaterialDef> mats;
-    if (isJupiter) {
+    if (hasTextures) {
+        std::string label = isJupiter ? "JupiterTexturedBodyPBR" : "SplendorTexturedBodyPBR";
+        mats = {
+            {label, {1.0f, 1.0f, 1.0f, 1.0f}, 1.0f, 1.0f, {0, 0, 0}, 0, 1, 2},
+            {isJupiter ? "JupiterHeadlampPBR" : "SplendorHeadlampPBR",
+             {1.00f, 0.96f, 0.85f, 1.0f}, 0.10f, 0.08f, {1.0f, 0.93f, 0.78f}},
+            {isJupiter ? "JupiterTaillightPBR" : "SplendorTaillightPBR",
+             {0.88f, 0.06f, 0.06f, 1.0f}, 0.10f, 0.12f, {0.9f, 0.06f, 0.06f}},
+        };
+    } else if (isJupiter) {
         mats = {
             {"JupiterMidnightBodyPBR", {0.22f, 0.25f, 0.31f, 1.0f}, 0.65f, 0.22f},
             {"JupiterMatteTrimPBR",    {0.08f, 0.09f, 0.11f, 1.0f}, 0.04f, 0.68f},
@@ -256,7 +287,15 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i + 2 < raw.indices.size(); i += 3) {
         uint32_t ia = raw.indices[i], ib = raw.indices[i + 1], ic = raw.indices[i + 2];
         Vec3 c = (raw.positions[ia] + raw.positions[ib] + raw.positions[ic]) * (1.0f / 3.0f);
-        int m = isJupiter ? classifyJupiter(c) : classifySplendor(c);
+        int m = 0;
+        if (hasTextures) {
+            int rawZone = isJupiter ? classifyJupiter(c) : classifySplendor(c);
+            int headZone = isJupiter ? 5 : 7;
+            int tailZone = isJupiter ? 6 : 8;
+            m = (rawZone == headZone) ? 1 : (rawZone == tailZone ? 2 : 0);
+        } else {
+            m = isJupiter ? classifyJupiter(c) : classifySplendor(c);
+        }
         auto& p = parts[m];
         auto& vm = vmaps[m];
         for (uint32_t idx : {ia, ib, ic}) {
@@ -267,7 +306,10 @@ int main(int argc, char** argv) {
                 const Vec3& vp = raw.positions[idx];
                 p.positions.push_back(vp);
                 p.normals.push_back(normals[idx]);
-                p.uvs.push_back({vp.z * 0.5f + 0.5f, vp.y});
+                // Side-projected planar UVs matching right-facing (+X in PNG -> -Z front in GLB) PBR sheets
+                float u = std::clamp(1.0f - (vp.z - normMinZ) / spanZ, 0.002f, 0.998f);
+                float v = std::clamp(1.0f - (vp.y - normMinY) / spanY, 0.002f, 0.998f);
+                p.uvs.push_back({u, v});
                 p.indices.push_back(nid);
             } else {
                 p.indices.push_back(it->second);
@@ -314,6 +356,19 @@ int main(int argc, char** argv) {
         int ia = static_cast<int>(accs.size()); accs.push_back({ibv, 5125, p.indices.size(),   "SCALAR", false, {}, {}});
         prims.push_back({pa, na, ua, ia, p.matIdx});
     }
+    std::vector<int> imgBvs;
+    if (hasTextures) {
+        const std::array<std::string, 3> suffixes = {"_albedo.png", "_normal.png", "_orm.png"};
+        for (const auto& sfx : suffixes) {
+            std::vector<uint8_t> png;
+            fs::path tp = texPrefix + sfx;
+            if (!readFileBytes(tp, png)) {
+                std::cerr << "Failed to read texture: " << tp << "\n";
+                return 1;
+            }
+            imgBvs.push_back(addView(png.data(), png.size(), 0));
+        }
+    }
     pad4(bin, 0);
 
     std::string nodeName = outPath.stem().string();
@@ -332,16 +387,38 @@ int main(int argc, char** argv) {
         const auto& m = mats[i];
         js << "{\"name\":\"" << m.name << "\",\"pbrMetallicRoughness\":{\"baseColorFactor\":["
            << m.baseColor[0] << "," << m.baseColor[1] << "," << m.baseColor[2] << "," << m.baseColor[3]
-           << "],\"metallicFactor\":" << m.metallic << ",\"roughnessFactor\":" << m.roughness << "}";
+           << "],\"metallicFactor\":" << m.metallic << ",\"roughnessFactor\":" << m.roughness;
+        if (m.baseColorTex >= 0) js << ",\"baseColorTexture\":{\"index\":" << m.baseColorTex << "}";
+        if (m.ormTex >= 0)       js << ",\"metallicRoughnessTexture\":{\"index\":" << m.ormTex << "}";
+        js << "}";
+        if (m.normalTex >= 0) js << ",\"normalTexture\":{\"index\":" << m.normalTex << ",\"scale\":1.0}";
+        if (m.ormTex >= 0)    js << ",\"occlusionTexture\":{\"index\":" << m.ormTex << ",\"strength\":1.0}";
         if (m.emissive[0] > 0 || m.emissive[1] > 0 || m.emissive[2] > 0) {
             js << ",\"emissiveFactor\":[" << m.emissive[0] << "," << m.emissive[1] << "," << m.emissive[2] << "]";
         }
         js << "}";
     }
-    js << "],\"buffers\":[{\"byteLength\":" << bin.size() << "}],\"bufferViews\":[";
+    js << "]";
+    if (!imgBvs.empty()) {
+        js << ",\"samplers\":[{\"magFilter\":9729,\"minFilter\":9987,\"wrapS\":33071,\"wrapT\":33071}]";
+        js << ",\"images\":[";
+        for (size_t i = 0; i < imgBvs.size(); ++i) {
+            if (i) js << ",";
+            js << "{\"bufferView\":" << imgBvs[i] << ",\"mimeType\":\"image/png\"}";
+        }
+        js << "],\"textures\":[";
+        for (size_t i = 0; i < imgBvs.size(); ++i) {
+            if (i) js << ",";
+            js << "{\"sampler\":0,\"source\":" << i << "}";
+        }
+        js << "]";
+    }
+    js << ",\"buffers\":[{\"byteLength\":" << bin.size() << "}],\"bufferViews\":[";
     for (size_t i = 0; i < bvs.size(); ++i) {
         if (i) js << ",";
-        js << "{\"buffer\":0,\"byteOffset\":" << bvs[i].offset << ",\"byteLength\":" << bvs[i].length << ",\"target\":" << bvs[i].target << "}";
+        js << "{\"buffer\":0,\"byteOffset\":" << bvs[i].offset << ",\"byteLength\":" << bvs[i].length;
+        if (bvs[i].target != 0) js << ",\"target\":" << bvs[i].target;
+        js << "}";
     }
     js << "],\"accessors\":[";
     for (size_t i = 0; i < accs.size(); ++i) {
