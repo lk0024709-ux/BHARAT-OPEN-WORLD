@@ -32,16 +32,34 @@ def load_color_img(path: pathlib.Path, crop: tuple) -> np.ndarray:
     return np.array(im)
 
 
-def dilate_bleed(arr: np.ndarray, fg: np.ndarray, passes: int = 8) -> np.ndarray:
-    out = arr.copy()
+def dilate_bleed(arr: np.ndarray, fg: np.ndarray, passes: int = 120) -> np.ndarray:
+    """Fast pure-numpy edge dilation so no white background halo ever leaks onto UV borders."""
+    out = arr.astype(np.float32)
     mask = fg.copy()
     for _ in range(passes):
-        blurred = np.array(Image.fromarray(out).filter(ImageFilter.BoxBlur(1)))
-        dil = np.array(Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3))) > 128
-        fill = dil & (~mask)
-        out[fill] = blurred[fill]
-        mask = dil
-    return out
+        if mask.all():
+            break
+        acc = np.zeros_like(out)
+        cnt = np.zeros(mask.shape, dtype=np.float32)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            sm = np.roll(mask, (dy, dx), axis=(0, 1))
+            sa = np.roll(out, (dy, dx), axis=(0, 1))
+            if dy == 1:
+                sm[0, :] = False
+            elif dy == -1:
+                sm[-1, :] = False
+            if dx == 1:
+                sm[:, 0] = False
+            elif dx == -1:
+                sm[:, -1] = False
+            acc += sa * sm[..., None]
+            cnt += sm
+        grow = (~mask) & (cnt > 0)
+        if not grow.any():
+            break
+        out[grow] = acc[grow] / cnt[grow][..., None]
+        mask |= grow
+    return np.clip(out, 0, 255).astype(np.uint8)
 
 
 def process_vehicle(
@@ -63,14 +81,16 @@ def process_vehicle(
     lum_sss = sss.mean(axis=2)
     lum_col = color.mean(axis=2)
     sat = color.max(axis=2) - color.min(axis=2)
-    fg = (lum_sss < 0.94) | (lum_col < 0.90)
+    fg_raw = (lum_sss < 0.91) | (lum_col < 0.84)
+    # Erode 3px inside silhouette so anti-aliased white halo pixels never bleed outward
+    fg = np.array(Image.fromarray((fg_raw * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(7))) > 128
 
     # Subtle AO crevice grounding without dulling the crimson/metallic blue paint
     shaded = color * (0.82 + 0.22 * ao[..., None])
-    alb_u8 = dilate_bleed(np.clip(shaded * 255.0, 0, 255).astype(np.uint8), fg, passes=10)
+    alb_u8 = dilate_bleed(np.clip(shaded * 255.0, 0, 255).astype(np.uint8), fg, passes=120)
     Image.fromarray(alb_u8, "RGB").save(OUT_DIR / f"{prefix}_albedo.png", optimize=True)
 
-    nrm_u8 = dilate_bleed(nrm, fg, passes=10)
+    nrm_u8 = dilate_bleed(nrm, fg, passes=120)
     Image.fromarray(nrm_u8, "RGB").save(OUT_DIR / f"{prefix}_normal.png", optimize=True)
 
     is_paint = sat > 0.10
@@ -92,7 +112,7 @@ def process_vehicle(
         np.clip(rough_final * 255.0, 0, 255).astype(np.uint8),
         np.clip(metal_final * 255.0, 0, 255).astype(np.uint8),
     ], axis=-1)
-    orm_u8 = dilate_bleed(orm_u8, fg, passes=10)
+    orm_u8 = dilate_bleed(orm_u8, fg, passes=120)
     Image.fromarray(orm_u8, "RGB").save(OUT_DIR / f"{prefix}_orm.png", optimize=True)
     print(f"Saved full-color {prefix} PBR maps in {OUT_DIR}")
 
