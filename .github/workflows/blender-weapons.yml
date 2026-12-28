@@ -6,6 +6,8 @@ on:
     paths:
       - 'blender/build_*.py'
       - 'blender/export_weapons.py'
+      - 'blender/ue5_weapon_helpers.py'
+      - 'assets/textures/weapons/**'
       - '.github/workflows/blender-weapons.yml'
 
 permissions:

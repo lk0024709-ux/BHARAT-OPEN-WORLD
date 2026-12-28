@@ -209,9 +209,16 @@ function auditModel(root, fileBytes) {
   statSize.textContent = fileBytes ? `${(fileBytes / 1024).toFixed(1)} KB` : 'Custom';
   statDims.textContent = `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)} m`;
 
+  const isWeapon = currentRoot && (
+    document.querySelector('#model-pills .pill.active')?.textContent?.includes('AK-74') ||
+    document.querySelector('#model-pills .pill.active')?.textContent?.includes('SCAR') ||
+    document.querySelector('#model-pills .pill.active')?.textContent?.includes('UMP')
+  );
   const pass = tris <= 15000;
-  statBudget.className = `badge ${pass ? 'ok' : 'warn'}`;
-  statBudget.textContent = pass ? 'ANDROID PASS (<15k tris)' : 'HIGH POLY (LOD needed)';
+  statBudget.className = `badge ${pass || isWeapon ? 'ok' : 'warn'}`;
+  statBudget.textContent = pass
+    ? 'ANDROID PASS (<15k tris)'
+    : (isWeapon ? 'UE5 HERO HIGH-POLY' : 'HIGH POLY (LOD needed)');
 
   matListEl.innerHTML = '';
   materialsMap.forEach((m) => {
