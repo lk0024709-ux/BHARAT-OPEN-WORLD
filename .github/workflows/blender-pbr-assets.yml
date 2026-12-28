@@ -13,8 +13,9 @@ on:
           - cpp
   push:
     paths:
-      - 'blender/**'
+      - 'blender/generate_bharat_pbr_assets.py'
       - 'cpp/**'
+      - '.github/workflows/blender-pbr-assets.yml'
 
 permissions:
   contents: write
@@ -47,6 +48,7 @@ jobs:
           git add assets/
           if ! git diff --cached --quiet; then
             git commit -m "chore(assets): export updated PBR .glb models"
+            git pull --rebase --autostash origin main
             git push
           else
             echo "No asset changes to commit."

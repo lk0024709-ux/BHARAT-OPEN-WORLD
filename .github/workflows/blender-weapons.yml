@@ -52,6 +52,7 @@ jobs:
           git add assets/weapons/
           if ! git diff --cached --quiet; then
             git commit -m "chore(weapons): export high-poly Blender PBR weapon GLBs"
+            git pull --rebase --autostash origin main
             git push
           else
             echo "No weapon GLB changes to commit."
