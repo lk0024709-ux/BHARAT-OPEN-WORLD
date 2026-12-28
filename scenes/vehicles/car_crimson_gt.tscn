@@ -1,0 +1,32 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/vehicles/vehicle_controller.gd" id="1_veh"]
+[ext_resource type="PackedScene" path="res://assets/vehicles/crimson_gt_coupe.glb" id="2_gt_glb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gt"]
+size = Vector3(1.94, 1.28, 4.38)
+
+[node name="CarCrimsonGT" type="CharacterBody3D"]
+collision_layer = 4
+script = ExtResource("1_veh")
+vehicle_id = "crimson_gt_coupe"
+display_name = "Alpha Crimson GR"
+max_speed_kmh = 210.0
+acceleration_mps2 = 17.5
+turn_rate_rad = 2.5
+fuel = 60.0
+max_fuel = 60.0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.64, 0)
+shape = SubResource("BoxShape3D_gt")
+
+[node name="CrimsonGTModel" parent="." instance=ExtResource("2_gt_glb")]
+
+[node name="ChasePivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+
+[node name="Camera3D" type="Camera3D" parent="ChasePivot"]
+transform = Transform3D(1, 0, 0, 0, 0.965926, 0.258819, 0, -0.258819, 0.965926, 0, 0.55, 6.2)
+fov = 75.0
+far = 1600.0

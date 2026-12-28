@@ -12,6 +12,7 @@ const MODELS = [
   { id: 'ragav_alpha', label: 'Ragav (Alpha)', path: './assets/characters/ragav_alpha.glb', category: 'Character' },
   { id: 'npc_female', label: 'NPC Female', path: './assets/characters/npc_female.glb', category: 'Character' },
   { id: 'sports_coupe', label: 'Sports Coupe', path: './assets/vehicles/sports_coupe.glb', category: 'Vehicle' },
+  { id: 'crimson_gt_coupe', label: 'Crimson GR Coupe', path: './assets/vehicles/crimson_gt_coupe.glb', category: 'Vehicle' },
   { id: 'ak74_alpha', label: 'AK-74M', path: './assets/weapons/ak74_alpha.glb', category: 'Weapon' },
   { id: 'scar_tan_rifle', label: 'SCAR-H Tan', path: './assets/weapons/scar_tan_rifle.glb', category: 'Weapon' },
   { id: 'ump_tactical_smg', label: 'UMP-45 Optic', path: './assets/weapons/ump_tactical_smg.glb', category: 'Weapon' }
@@ -209,16 +210,18 @@ function auditModel(root, fileBytes) {
   statSize.textContent = fileBytes ? `${(fileBytes / 1024).toFixed(1)} KB` : 'Custom';
   statDims.textContent = `${size.x.toFixed(1)} × ${size.y.toFixed(1)} × ${size.z.toFixed(1)} m`;
 
-  const isWeapon = currentRoot && (
-    document.querySelector('#model-pills .pill.active')?.textContent?.includes('AK-74') ||
-    document.querySelector('#model-pills .pill.active')?.textContent?.includes('SCAR') ||
-    document.querySelector('#model-pills .pill.active')?.textContent?.includes('UMP')
+  const activeLabel = document.querySelector('#model-pills .pill.active')?.textContent || '';
+  const isHeroHighPoly = currentRoot && (
+    activeLabel.includes('AK-74') ||
+    activeLabel.includes('SCAR') ||
+    activeLabel.includes('UMP') ||
+    activeLabel.includes('Crimson GR')
   );
   const pass = tris <= 15000;
-  statBudget.className = `badge ${pass || isWeapon ? 'ok' : 'warn'}`;
+  statBudget.className = `badge ${pass || isHeroHighPoly ? 'ok' : 'warn'}`;
   statBudget.textContent = pass
     ? 'ANDROID PASS (<15k tris)'
-    : (isWeapon ? 'UE5 HERO HIGH-POLY' : 'HIGH POLY (LOD needed)');
+    : (isHeroHighPoly ? 'UE5 HERO HIGH-POLY' : 'HIGH POLY (LOD needed)');
 
   matListEl.innerHTML = '';
   materialsMap.forEach((m) => {
