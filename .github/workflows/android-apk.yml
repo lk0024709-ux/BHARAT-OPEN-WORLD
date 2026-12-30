@@ -1,0 +1,57 @@
+name: Low-End Android APK Build & Benchmark Verify
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ low-end-first ]
+
+jobs:
+  verify-and-build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Godot 4.8-stable (GDScript + Export Templates)
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+          include-templates: true
+
+      - name: Verify Godot Version & Headless Import
+        run: |
+          godot --version
+          godot --headless --import --quit || true
+
+      - name: Run Core Systems & Benchmark Verification Tests
+        run: |
+          godot --headless --script res://tests/run_tests.gd
+
+      - name: Setup Java 17 & Android Debug Keystore
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Generate debug keystore if missing
+        run: |
+          mkdir -p "$HOME/.android"
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            keytool -genkey -v -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+
+      - name: Export Android Debug APK (ARM64 + ARM32)
+        run: |
+          mkdir -p build
+          godot --headless --export-debug "Android" build/LowEndOpenWorld.apk
+          ls -lh build/LowEndOpenWorld.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LowEndOpenWorld-debug-apk
+          path: build/LowEndOpenWorld.apk
