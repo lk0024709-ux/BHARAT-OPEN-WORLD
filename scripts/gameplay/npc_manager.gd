@@ -90,8 +90,8 @@ func _sync_population() -> void:
 		var origin := (_focus_node.global_position if _focus_node != null else Vector3.ZERO) + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
 		npc.patrol_origin = origin
 		npc.patrol_radius = 4.5 + float(idx % 4) * 1.5
-		npc.global_position = origin
 		_world_root.add_child(npc)
+		npc.global_position = origin
 		_active_npcs.append(npc)
 
 	while _active_npcs.size() > desired_total:

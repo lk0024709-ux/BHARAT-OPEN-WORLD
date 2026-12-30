@@ -83,9 +83,9 @@ func _sync_traffic_count() -> void:
 		v.configure_as_hero(false)
 		v.lane_direction = Vector3(0.0, 0.0, dir_z)
 		var base_z: float = _focus_node.global_position.z if _focus_node != null else 0.0
+		_world_root.add_child(v)
 		v.global_position = Vector3(lane_x, 0.0, base_z + float(idx - 1) * 22.0)
 		v.rotation.y = 0.0 if dir_z < 0.0 else PI
-		_world_root.add_child(v)
 		_vehicles.append(v)
 
 	while _vehicles.size() > _max_traffic:
